@@ -253,9 +253,11 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // Aviso: Como boa prática de segurança, futuramente considere configurar as regras do Firebase Storage/Firestore no console.
-        const firebaseConfig = { apiKey: "AIzaSyDsZ19-3h_2vgkGXs0qxPYkslwd93sq-S0", authDomain: "pibid-d8d73.firebaseapp.com", projectId: "pibid-d8d73", storageBucket: "pibid-d8d73.firebasestorage.app" };
-        const app = initializeApp(firebaseConfig);
+        import { firebaseConfig } from "../../Banco_Dados/FirebaseConfig.js";
+
+
+
+       const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
         // ==========================================
