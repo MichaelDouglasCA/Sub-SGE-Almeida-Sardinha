@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Ultimate - Base Curricular</title>
+    <link rel="icon" type="image/png" href="/favicon_io/android-chrome-512x512.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        /* Variáveis de Tema Dinâmicas */
+        :root {
+            --primary: #3b82f6; --primary-hover: #2563eb; --accent: #8b5cf6;
+            --bg: #f8fafc; --surface: #ffffff; --surface-hover: #f1f5f9;
+            --text-main: #1e293b; --text-muted: #64748b;
+            --border: #e2e8f0; --danger: #ef4444; --success: #10b981; --warning: #f59e0b;
+        }
+
+        [data-theme="dark"] {
+            --primary: #60a5fa; --primary-hover: #3b82f6;
+            --bg: #0f172a; --surface: #1e293b; --surface-hover: #334155;
+            --text-main: #f8fafc; --text-muted: #94a3b8;
+            --border: #334155;
+        }
+
+        /* Animações globais */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Estilização da Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; display: flex; height: 100vh; overflow: hidden; transition: background-color 0.3s, color 0.3s; }
+        
+        /* Sidebar */
+        .sidebar { width: 360px; min-width: 360px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; transition: 0.3s; }
+        .sidebar-header { padding: 24px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; }
+        .sidebar-header h2 { margin: 0 0 15px 0; font-size: 18px; display: flex; justify-content: space-between; align-items: center;}
+        .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-pendente { background: var(--warning); color: #000; padding: 3px 8px; border-radius: 6px; font-size: 10px; margin-left: 8px; font-weight: bold; vertical-align: middle; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        
+        .search-box { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white; font-family: inherit; font-size: 14px; box-sizing: border-box; margin-bottom: 15px; transition: 0.2s;}
+        .search-box::placeholder { color: #94a3b8; }
+        .search-box:focus { outline: none; border-color: var(--primary); background: rgba(0,0,0,0.4); box-shadow: 0 0 0 3px rgba(59,130,246,0.3); }
+
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn { padding: 10px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; font-family: inherit;}
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: white; grid-column: span 2; padding: 12px;}
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: white; }
+        .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+        .btn-relatorio { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .btn-relatorio:hover { background: rgba(16, 185, 129, 0.4); color: white; }
+        .btn-import { background: var(--accent); color: white; grid-column: span 2; padding: 12px;}
+        .btn-import:hover { background: #7c3aed; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(139,92,246,0.3);}
+        
+        .lista-disciplinas { flex-grow: 1; overflow-y: auto; padding: 15px; }
+        .item-disciplina { padding: 14px 16px; margin-bottom: 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; transition: all 0.2s ease; font-size: 14px; font-weight: 500; color: var(--text-main); background: var(--surface-hover); display: flex; justify-content: space-between; align-items: center;}
+        .item-disciplina:hover { transform: translateX(4px); border-color: var(--border); background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .item-disciplina.ativo { background: var(--primary); color: white; font-weight: 600; box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+
+        /* Main Content */
+        .main-content { flex-grow: 1; overflow-y: auto; padding: 40px; background: var(--bg); position: relative; scroll-behavior: smooth;}
+        .card { background: var(--surface); padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); border: 1px solid var(--border); max-width: 900px; margin: 0 auto 100px auto; transition: 0.3s; animation: fadeIn 0.4s ease-out;}
+        
+        .form-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid var(--border);}
+        .form-header h3 { margin: 0; color: var(--text-main); font-size: 24px; font-weight: 700;}
+        
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-weight: 600; margin-bottom: 8px; font-size: 14px; color: var(--text-main); display: flex; justify-content: space-between; align-items: baseline;}
+        .help-text { font-size: 12px; color: var(--text-muted); font-weight: 400;}
+        
+        input[type="text"], textarea { width: 100%; padding: 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 14.5px; background: var(--bg); color: var(--text-main); box-sizing: border-box; transition: 0.2s;}
+        input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(59,130,246,0.15); background: var(--surface);}
+        textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+        
+        /* Action Bar */
+        .action-bar { position: fixed; bottom: 0; right: 0; width: calc(100% - 360px); background: var(--surface); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); box-sizing: border-box; z-index: 50; display: none; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); transition: 0.3s; animation: fadeIn 0.4s ease-out;}
+        .action-group { display: flex; gap: 15px; }
+        
+        .btn-salvar { background: var(--success); color: white; padding: 12px 30px; font-size: 15px;}
+        .btn-salvar:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16,185,129,0.3);}
+        .btn-duplicar { background: var(--warning); color: #000; padding: 12px 20px;}
+        .btn-duplicar:hover { background: #d97706; color: white; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(217,119,6,0.3);}
+        .btn-excluir { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); padding: 12px 24px; }
+        .btn-excluir:hover { background: var(--danger); color: white; }
+
+        /* Toast */
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150%); padding: 16px 30px; border-radius: 50px; color: white; font-weight: 600; font-size: 15px; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.2); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); display: flex; align-items: center; gap: 10px;}
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.info { background: var(--accent); }
+
+        /* Modais */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 9999; opacity: 0; transition: opacity 0.3s;}
+        .modal-overlay.show-modal { opacity: 1; display: flex; }
+        .modal { background: var(--surface); padding: 30px; border-radius: 16px; width: 400px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); transform: scale(0.9); transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); max-height: 85vh; overflow-y: auto;}
+        .modal-large { width: 750px; text-align: left; }
+        .modal-overlay.show-modal .modal { transform: scale(1); }
+        .modal h3 { margin-top: 0; color: var(--text-main); font-size: 20px;}
+        .modal p { color: var(--text-muted); margin-bottom: 25px; line-height: 1.5;}
+        .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px;}
+
+        /* Listas do Relatório */
+        .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .report-col { background: var(--bg); padding: 15px; border-radius: 10px; border: 1px solid var(--border); }
+        .report-col h4 { margin-top: 0; font-size: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+        .report-list { list-style: none; padding: 0; margin: 0; font-size: 13px; max-height: 350px; overflow-y: auto;}
+        .report-list li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .report-list li:last-child { border-bottom: none; }
+        .falta-item { color: var(--danger); cursor: pointer; text-decoration: none; font-weight: 600; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;}
+        .falta-item:hover { color: #b91c1c; background: rgba(239, 68, 68, 0.05); padding-left: 8px; border-radius: 4px; }
+        .ok-item { color: var(--success); font-weight: 500;}
+
+        .empty-state { text-align: center; color: var(--text-muted); margin-top: 30vh; display: flex; flex-direction: column; align-items: center; gap: 15px; animation: fadeIn 0.5s ease;}
+        .empty-state svg { width: 80px; height: 80px; color: var(--border); }
+        .empty-state h2 { margin: 0; color: var(--text-main); font-weight: 600;}
+    </style>
+</head>
+<body>
+
+    <div class="toast" id="toast">Notificação</div>
+    
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal">
+            <h3>⚠️ Atenção</h3>
+            <p id="modal-text">Tem a certeza que deseja apagar este registo?</p>
+            <div class="modal-actions">
+                <button class="btn" style="background: var(--border); color: var(--text-main);" onclick="fecharModal()">Cancelar</button>
+                <button class="btn btn-excluir" id="btn-confirmar-modal" style="background: var(--danger); color: white; border: none;">Sim, Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="relatorio-modal">
+        <div class="modal modal-large">
+            <h3>📊 Auditoria Curricular (Pendências)</h3>
+            <p>Comparação automática entre a Matriz Curricular exigida e a Base de Dados atual.</p>
+            
+            <div class="report-grid">
+                <div class="report-col">
+                    <h4 style="color: var(--danger);"><span>❌ Faltam Cadastrar</span> <span class="badge" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);" id="count-falta">0</span></h4>
+                    <p style="font-size: 12px; color: var(--text-muted); margin: 0 0 10px 0;">Clique numa matéria para a adicionar agora.</p>
+                    <ul class="report-list" id="lista-falta"></ul>
+                </div>
+                <div class="report-col">
+                    <h4 style="color: var(--success);"><span>✅ Concluídas</span> <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success);" id="count-ok">0</span></h4>
+                    <ul class="report-list" id="lista-ok"></ul>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn" style="background: var(--primary); color: white; padding: 10px 30px;" onclick="document.getElementById('relatorio-modal').classList.remove('show-modal')">Concluir Auditoria</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>📚 Currículo <span class="badge" id="contador">0</span></h2>
+            <input type="text" id="search-box" class="search-box" placeholder="🔍 Pesquisar componente...">
+            <div class="btn-grid">
+                <button class="btn btn-import" id="btn-importar-massa">🚀 Importar Base Curricular</button>
+                <button class="btn btn-primary" id="btn-nova-disciplina">✨ Nova Matéria</button>
+                <button class="btn btn-secondary btn-relatorio" id="btn-abrir-relatorio">📊 Pendências</button>
+                <button class="btn btn-secondary" id="btn-theme">🌙 Tema</button>
+                <button class="btn btn-secondary" id="btn-backup" style="grid-column: span 2;">💾 Backup Seguro (JSON)</button>
+            </div>
+        </div>
+        <div class="lista-disciplinas" id="lista-disciplinas">
+            <p style="text-align: center; color: var(--text-muted); font-size: 14px; margin-top: 30px;">⏳ A ligar à Base de Dados...</p>
+        </div>
+    </div>
+
+    <div class="main-content" id="main-scroll">
+        <div class="empty-state" id="msg-inicial">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            <h2>Painel de Gestão Curricular</h2>
+            <p>Selecione uma disciplina no menu lateral para editar<br>ou clique em "Importar Base Curricular" para preencher a base.</p>
+        </div>
+
+        <div class="card" id="form-card" style="display: none;">
+            <div class="form-header">
+                <h3 id="form-titulo">Editar Registo</h3>
+            </div>
+
+            <input type="hidden" id="doc_id">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nome do Componente Curricular</label>
+                    <input type="text" id="componente_curricular" placeholder="Ex: MATEMÁTICA APLICADA" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Competências Específicas <span class="help-text">Uma por linha (Enter)</span></label>
+                    <textarea id="competencias_especificas" oninput="autoResize(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Unidade Temática / Campos de Atuação <span class="help-text">Uma por linha (Enter)</span></label>
+                    <textarea id="unidade_tematica_campos_de_atuacao" oninput="autoResize(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Habilidades (BNCC/Catálogo Nacional) <span class="help-text">Uma por linha (Enter)</span></label>
+                    <textarea id="habilidades" oninput="autoResize(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Objetos de Conhecimento <span class="help-text">Uma por linha (Enter)</span></label>
+                    <textarea id="objetos_de_conhecimento" oninput="autoResize(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Bases Tecnológicas <span class="help-text">Uma por linha (Enter)</span></label>
+                    <textarea id="bases_tecnologicas" oninput="autoResize(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Práticas de Laboratório / Metodologias <span class="help-text">Uma por linha (Enter)</span></label>
+                    <textarea id="praticas_de_laboratorio" oninput="autoResize(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Recursos Didáticos e Tecnológicos <span class="help-text">Uma por linha (Enter)</span></label>
+                    <textarea id="recursos_didaticos" oninput="autoResize(this)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Referências Bibliográficas <span class="help-text">Uma por linha (Enter)</span></label>
+                    <textarea id="referencias" oninput="autoResize(this)"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <div class="action-bar" id="action-bar">
+        <button class="btn btn-excluir" id="btn-excluir">🗑️ Eliminar Registo</button>
+        <div class="action-group">
+            <button class="btn" id="btn-copiar-ia" style="background: var(--accent); color: white;" title="Gera um prompt com os campos vazios para preencher usando IA">🤖 Copiar Prompt para IA</button>
+            <button class="btn btn-duplicar" id="btn-duplicar">👯 Duplicar (Clonar)</button>
+            <button class="btn btn-salvar" id="btn-salvar">💾 Guardar Alterações</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Aviso: Como boa prática de segurança, futuramente considere configurar as regras do Firebase Storage/Firestore no console.
+        const firebaseConfig = { apiKey: "AIzaSyDsZ19-3h_2vgkGXs0qxPYkslwd93sq-S0", authDomain: "pibid-d8d73.firebaseapp.com", projectId: "pibid-d8d73", storageBucket: "pibid-d8d73.firebasestorage.app" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ==========================================
+        // 🤖 ROTINA: COPIAR PROMPT PARA IA
+        // ==========================================
+        document.getElementById('btn-copiar-ia').addEventListener('click', () => {
+            const nomeComponente = document.getElementById('componente_curricular').value.trim();
+            
+            if (!nomeComponente) {
+                showToast("Selecione uma matéria primeiro!", "error");
+                return;
+            }
+
+            const camposEstrutura = [
+                { id: 'competencias_especificas', nome: 'Competências Específicas' },
+                { id: 'unidade_tematica_campos_de_atuacao', nome: 'Unidade Temática / Campos de Atuação' },
+                { id: 'habilidades', nome: 'Habilidades (BNCC/Catálogo Nacional)' },
+                { id: 'objetos_de_conhecimento', nome: 'Objetos de Conhecimento' },
+                { id: 'bases_tecnologicas', nome: 'Bases Tecnológicas' },
+                { id: 'praticas_de_laboratorio', nome: 'Práticas de Laboratório / Metodologias' },
+                { id: 'recursos_didaticos', nome: 'Recursos Didáticos e Tecnológicos' },
+                { id: 'referencias', nome: 'Referências Bibliográficas' }
+            ];
+
+            const camposVazios = camposEstrutura
+                .filter(campo => document.getElementById(campo.id).value.trim() === '')
+                .map(campo => `- ${campo.nome}`);
+
+            if (camposVazios.length === 0) {
+                showToast("Esta matéria já está 100% preenchida!", "info");
+                return;
+            }
+
+            const promptTexto = `Atue como um especialista em desenho curricular para o Ensino Médio Técnico. Elabore o conteúdo acadêmico, técnico e formatado para a disciplina de "${nomeComponente}".\n\nPreciso que você preencha e gere conteúdo APENAS para os seguintes tópicos que estão faltando:\n${camposVazios.join('\n')}\n\nGere o texto de forma direta, sem frases de introdução, com um item por linha para facilitar a formatação.`;
+
+            navigator.clipboard.writeText(promptTexto).then(() => {
+                showToast("Prompt copiado! Cole na sua IA favorita. 🤖", "success");
+            }).catch(err => {
+                showToast("Erro ao copiar para a área de transferência.", "error");
+                console.error(err);
+            });
+        });
+        
+        const disciplinasPorTurma = {
+            "14.01/EMI.VESP-ANL": ["ARTE", "GESTÃO DE NEGÓCIOS E EMPREENDEDORISMO", "QUÍMICA", "MATEMÁTICA", "INFORMÁTICA BÁSICA APLICADA", "ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES", "LÍNGUA INGLESA", "EDUCAÇÃO FÍSICA", "FÍSICA", "SOCIOLOGIA", "BIOLOGIA", "LÍNGUA PORTUGUESA E SUAS LITERATURAS", "GEOGRAFIA", "LINGUAGEM PARA DESENVOLVIMENTO WEB I", "INTRODUÇÃO A REDES DE COMPUTADORES", "FILOSOFIA", "INTRODUÇÃO À ALGORITIMOS", "HISTÓRIA"],
+            "24.01/EMI.VESP-ANL": ["QUÍMICA", "REDES DE COMPUTADORES", "GEOGRAFIA", "BIOLOGIA", "HISTÓRIA", "LÓGICA DE PROGRAMAÇÃO I", "EDUCAÇÃO FÍSICA", "LÍNGUA INGLESA", "MONTAGEM E MANUTENÇÃO DE COMPUTADORES.", "LÍNGUA PORTUGUESA E SUAS LITERATURAS", "MATEMÁTICA", "FÍSICA", "SOCIOLOGIA", "INFORMÁTICA BÁSICA APLICADA", "FILOSOFIA", "ARTE", "SISTEMAS OPERACIONAIS", "INTRODUÇÃO À ALGORITIMOS"],
+            "34.01/EMI.VESP-ANL": ["MARKENTING RURAL", "BIOLOGIA", "CADEIA PRODUTIVA ANIMAL", "GEOGRAFIA", "QUÍMICA", "LOGÍSTICA E DISTRIBUIÇÃO", "LÍNGUA INGLESA", "ELABORAÇÃO DE PROJETOS E INICIAÇÃO CIENTÍFICA", "EDUCAÇÃO FÍSICA", "MATEMÁTICA", "GESTÃO DE EMPRESAS RURAIS", "LÍNGUA PORTUGUESA", "PROJETO DE VIDA", "SOCIOLOGIA", "HISTÓRIA", "FÍSICA"],
+            "92.01/EF.VESP-ANL": ["MATEMÁTICA", "GEOGRAFIA", "HISTÓRIA", "CIÊNCIAS", "LÍNGUA PORTUGUESA", "EDUCAÇÃO FÍSICA", "ENSINO RELIGIOSO", "ARTE", "LÍNGUA INGLESA"],
+            "1111.01/JA.MAT-ANL": ["DESPORTO E EXPERIÊNCIAS ESPORTIVAS", "LETRAMENTO EM LINGUA PORTUGUESA", "LETRAMENTO EM MATEMÁTICA", "PRODUÇÃO E FRUIÇÃO ARTÍSTICA-CULTURAL"],
+            "1111.02/JA.MAT-ANL": ["LETRAMENTO EM LINGUA PORTUGUESA", "DESPORTO E EXPERIÊNCIAS ESPORTIVAS", "LETRAMENTO EM MATEMÁTICA", "PRODUÇÃO E FRUIÇÃO ARTÍSTICA-CULTURAL"],
+            "16.01/EJA.2ºSEG.NOT-SEM1": ["CIÊNCIAS", "LÍNGUA PORTUGUESA", "GEOGRAFIA", "MUNDO DO TRABALHO", "MATEMÁTICA", "ARTE", "EDUCAÇÃO FÍSICA", "HISTÓRIA", "LÍNGUA INGLESA", "ENSINO RELIGIOSO"],
+            "17.01/EJA.3ºSEG.NOT-SEM1": ["GEOGRAFIA", "FILOSOFIA", "LÍNGUA PORTUGUESA E SUAS LITERATURAS", "SOCIOLOGIA", "MATEMÁTICA", "ARTE", "LÍNGUA INGLESA", "EDUCAÇÃO FÍSICA", "QUÍMICA", "FÍSICA", "BIOLOGIA", "PROJETO INTEGRADOR I", "PROJETO INTEGRADOR II", "HISTÓRIA"],
+            "27.01/EJA.3ºSEG.NOT-SEM1": ["LÍNGUA PORTUGUESA E SUAS LITERATURAS", "PROJETO INTEGRADOR I", "SOCIOLOGIA", "GEOGRAFIA", "BIOLOGIA", "FILOSOFIA", "EDUCAÇÃO FÍSICA", "ARTE", "MATEMÁTICA", "QUÍMICA", "FÍSICA", "HISTÓRIA", "LÍNGUA INGLESA", "PROJETO INTEGRADOR II"],
+            "115.01/NOT.IFA.EJA.ANL": ["PROJETO INTEGRADOR I", "PROJETO INTEGRADOR II"],
+            "115.02/NOT.IFA.EJA.ANL": ["PROJETO INTEGRADOR I", "PROJETO INTEGRADOR II"]
+        };
+
+        const todasDisciplinasNecessarias = [...new Set(Object.values(disciplinasPorTurma).flat())].sort();
+        let disciplinasSalvas = [];
+        let modalCallback = null;
+
+        const els = {
+            lista: document.getElementById('lista-disciplinas'), form: document.getElementById('form-card'),
+            msgInicial: document.getElementById('msg-inicial'), actionBar: document.getElementById('action-bar'),
+            search: document.getElementById('search-box'), contador: document.getElementById('contador'),
+            toast: document.getElementById('toast'), modal: document.getElementById('confirm-modal')
+        };
+
+        const arrayToText = (arr) => arr && Array.isArray(arr) ? arr.join('\n') : '';
+        const textToArray = (text) => text ? text.split('\n').map(t => t.trim()).filter(t => t !== '') : [];
+        window.autoResize = function(textarea) { textarea.style.height = 'auto'; textarea.style.height = textarea.scrollHeight + 'px'; };
+
+        const themeBtn = document.getElementById('btn-theme');
+        let currentTheme = localStorage.getItem('adminTheme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themeBtn.addEventListener('click', () => {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('adminTheme', currentTheme);
+        });
+
+        function showToast(msg, type = 'success') {
+            els.toast.innerHTML = type === 'success' ? `✅ ${msg}` : type === 'info' ? `⏳ ${msg}` : `❌ ${msg}`;
+            els.toast.className = `toast ${type} show`;
+            setTimeout(() => els.toast.classList.remove('show'), 4000);
+        }
+
+        window.abrirModal = function(texto, callback) { document.getElementById('modal-text').textContent = texto; els.modal.classList.add('show-modal'); modalCallback = callback; };
+        window.fecharModal = function() { els.modal.classList.remove('show-modal'); modalCallback = null; };
+        document.getElementById('btn-confirmar-modal').addEventListener('click', () => { if(modalCallback) modalCallback(); window.fecharModal(); });
+
+        els.search.addEventListener('input', (e) => {
+            const termo = e.target.value.toLowerCase(); let visiveis = 0;
+            document.querySelectorAll('.item-disciplina').forEach(el => {
+                if(el.textContent.toLowerCase().includes(termo)) { el.style.display = 'flex'; visiveis++; } 
+                else { el.style.display = 'none'; }
+            });
+            els.contador.textContent = visiveis;
+        });
+
+        async function carregarDisciplinas() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "disciplinas"));
+                disciplinasSalvas = []; els.lista.innerHTML = '';
+
+                querySnapshot.forEach((doc) => { const data = doc.data(); data.id = doc.id; disciplinasSalvas.push(data); });
+                disciplinasSalvas.sort((a, b) => a.componente_curricular.localeCompare(b.componente_curricular));
+                els.contador.textContent = disciplinasSalvas.length;
+
+                if(disciplinasSalvas.length === 0){ els.lista.innerHTML = '<p style="text-align: center; color: var(--text-muted); font-size: 14px; margin-top: 20px;">Banco de dados vazio.</p>'; return; }
+
+                disciplinasSalvas.forEach(disc => {
+                    const div = document.createElement('div'); 
+                    div.className = 'item-disciplina';
+                    
+                    const isPendente = Object.values(disc).some(val => Array.isArray(val) && (val.length === 0 || val.includes("⚠️ PENDENTE")));
+                    
+                    div.innerHTML = `<span>${disc.componente_curricular}</span> ${isPendente ? '<span class="badge-pendente" title="Faltam informações nesta disciplina">⚠️ Incompleto</span>' : ''}`;
+                    div.onclick = () => abrirEdicao(disc, div); els.lista.appendChild(div);
+                });
+            } catch (error) { console.error(error); showToast("Erro. Verifique as Regras do Firestore.", "error"); }
+        }
+
+        window.abrirEdicao = function(disciplina, elAtivo) {
+            document.querySelectorAll('.item-disciplina').forEach(el => el.classList.remove('ativo'));
+            if(elAtivo) elAtivo.classList.add('ativo');
+
+            els.msgInicial.style.display = 'none'; els.form.style.display = 'block'; els.actionBar.style.display = 'flex';
+            document.getElementById('btn-excluir').style.display = 'block'; document.getElementById('btn-duplicar').style.display = 'block';
+
+            document.getElementById('form-titulo').textContent = `📝 ${disciplina.componente_curricular}`;
+            document.getElementById('doc_id').value = disciplina.id;
+            document.getElementById('componente_curricular').value = disciplina.componente_curricular;
+            
+            const campos = ['competencias_especificas', 'unidade_tematica_campos_de_atuacao', 'habilidades', 'objetos_de_conhecimento', 'bases_tecnologicas', 'praticas_de_laboratorio', 'recursos_didaticos', 'referencias'];
+            campos.forEach(c => { 
+                const el = document.getElementById(c); 
+                el.value = disciplina[c].includes("⚠️ PENDENTE") ? "" : arrayToText(disciplina[c]); 
+                window.autoResize(el); 
+            });
+            
+            // Fazer scroll até ao topo do formulário
+            document.getElementById('main-scroll').scrollTo(0, 0);
+        }
+
+        window.criarNovaDisciplina = function(nomeSugerido = '') {
+            document.querySelectorAll('.item-disciplina').forEach(el => el.classList.remove('ativo'));
+            els.msgInicial.style.display = 'none'; els.form.style.display = 'block'; els.actionBar.style.display = 'flex';
+            
+            document.getElementById('form-titulo').textContent = "✨ Novo Registo";
+            document.getElementById('btn-excluir').style.display = 'none'; document.getElementById('btn-duplicar').style.display = 'none';
+            
+            document.querySelectorAll('#form-card input, #form-card textarea').forEach(el => { el.value = ''; el.style.height = 'auto'; });
+            
+            const inputNome = document.getElementById('componente_curricular');
+            inputNome.value = nomeSugerido;
+            inputNome.focus();
+            
+            document.getElementById('relatorio-modal').classList.remove('show-modal');
+        };
+
+        document.getElementById('btn-nova-disciplina').addEventListener('click', () => criarNovaDisciplina());
+
+        document.getElementById('btn-abrir-relatorio').addEventListener('click', () => {
+            const nomesSalvos = disciplinasSalvas.map(d => d.componente_curricular.trim().toUpperCase());
+            const faltando = []; const ok = [];
+
+            todasDisciplinasNecessarias.forEach(req => {
+                if(nomesSalvos.includes(req.trim().toUpperCase())) { ok.push(req); } else { faltando.push(req); }
+            });
+
+            document.getElementById('count-falta').textContent = faltando.length;
+            document.getElementById('count-ok').textContent = ok.length;
+
+            const ulFalta = document.getElementById('lista-falta'); ulFalta.innerHTML = '';
+            faltando.forEach(f => {
+                const li = document.createElement('li'); li.className = 'falta-item';
+                li.innerHTML = `<span>${f}</span> <span>➕</span>`; li.onclick = () => criarNovaDisciplina(f);
+                ulFalta.appendChild(li);
+            });
+
+            const ulOk = document.getElementById('lista-ok'); ulOk.innerHTML = '';
+            ok.forEach(o => {
+                const li = document.createElement('li'); li.className = 'ok-item'; li.textContent = `✓ ${o}`;
+                ulOk.appendChild(li);
+            });
+
+            document.getElementById('relatorio-modal').classList.add('show-modal');
+        });
+
+        const preencherVazio = (arr) => arr && arr.length > 0 && arr[0] !== '' ? arr : ["⚠️ PENDENTE"];
+
+        document.getElementById('btn-salvar').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-salvar');
+            const nomeComponente = document.getElementById('componente_curricular').value.trim();
+            const docIdExistente = document.getElementById('doc_id').value;
+
+            if(!nomeComponente) { showToast("O Nome do Componente é obrigatório!", "error"); return; }
+            const idFinal = docIdExistente || nomeComponente.toUpperCase();
+
+            const dados = {
+                componente_curricular: nomeComponente,
+                competencias_especificas: preencherVazio(textToArray(document.getElementById('competencias_especificas').value)),
+                unidade_tematica_campos_de_atuacao: preencherVazio(textToArray(document.getElementById('unidade_tematica_campos_de_atuacao').value)),
+                habilidades: preencherVazio(textToArray(document.getElementById('habilidades').value)),
+                objetos_de_conhecimento: preencherVazio(textToArray(document.getElementById('objetos_de_conhecimento').value)),
+                bases_tecnologicas: preencherVazio(textToArray(document.getElementById('bases_tecnologicas').value)),
+                praticas_de_laboratorio: preencherVazio(textToArray(document.getElementById('praticas_de_laboratorio').value)),
+                recursos_didaticos: preencherVazio(textToArray(document.getElementById('recursos_didaticos').value)),
+                referencias: preencherVazio(textToArray(document.getElementById('referencias').value))
+            };
+
+            try {
+                btn.innerHTML = "⏳ A Guardar..."; btn.disabled = true;
+                await setDoc(doc(db, "disciplinas", idFinal), dados);
+                showToast("Guardado com sucesso na nuvem!", "success");
+                
+                document.getElementById('doc_id').value = idFinal;
+                document.getElementById('btn-excluir').style.display = 'block'; document.getElementById('btn-duplicar').style.display = 'block';
+                document.getElementById('form-titulo').textContent = `📝 ${nomeComponente}`;
+                
+                const searchQuery = els.search.value;
+                await carregarDisciplinas();
+                els.search.value = searchQuery; els.search.dispatchEvent(new Event('input')); 
+            } catch (error) { console.error(error); showToast("Erro! Verifique as permissões de escrita do Firebase.", "error"); } finally { btn.innerHTML = "💾 Guardar Alterações"; btn.disabled = false; }
+        });
+
+        document.getElementById('btn-excluir').addEventListener('click', () => {
+            const docId = document.getElementById('doc_id').value; if(!docId) return;
+            window.abrirModal(`Tem a certeza que deseja eliminar "${docId}" permanentemente?`, async () => {
+                try {
+                    await deleteDoc(doc(db, "disciplinas", docId)); showToast("Registo eliminado.", "success");
+                    els.form.style.display = 'none'; els.actionBar.style.display = 'none'; els.msgInicial.style.display = 'flex'; await carregarDisciplinas();
+                } catch (error) { showToast("Erro ao eliminar.", "error"); }
+            });
+        });
+
+        document.getElementById('btn-duplicar').addEventListener('click', () => {
+            const nomeAtual = document.getElementById('componente_curricular').value;
+            document.getElementById('doc_id').value = ''; document.getElementById('componente_curricular').value = `${nomeAtual} (CÓPIA)`;
+            document.getElementById('form-titulo').textContent = "✨ A Clonar Registo..."; document.getElementById('btn-excluir').style.display = 'none';
+            document.getElementById('componente_curricular').focus(); showToast("Registo clonado. Guarde para confirmar.", "success");
+        });
+
+        document.getElementById('btn-backup').addEventListener('click', () => {
+            if(disciplinasSalvas.length === 0) { showToast("Não há dados para exportar.", "error"); return; }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(disciplinasSalvas, null, 2));
+            const downloadAnchorNode = document.createElement('a'); downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", `backup_curriculo_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(downloadAnchorNode); downloadAnchorNode.click(); downloadAnchorNode.remove();
+            showToast("Backup transferido!", "success");
+        });
+
+        // ==========================================
+        // 🚀 ROTINA DE IMPORTAÇÃO AUTOMÁTICA
+        // ==========================================
+        const rawImportData = ` COLOQUE AQUI O SEU TEXTO GIGANTE COM AS MATÉRIAS COMO NO CÓDIGO ORIGINAL `;
+
+        document.getElementById('btn-importar-massa').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-importar-massa');
+            btn.innerHTML = "⏳ Importando (Aguarde)...";
+            btn.disabled = true;
+            showToast("Iniciando importação de todas as matérias...", "info");
+
+            const rawDisciplinas = rawImportData.split("IDENTIFICAÇÃO -").filter(d => d.trim().length > 0);
+            
+            let sucessoCount = 0;
+
+            for(let block of rawDisciplinas) {
+                try {
+                    const linhas = block.split('\n').filter(l => l.trim().length > 0);
+                    const nomeComponente = linhas[0].trim().toUpperCase();
+                    
+                    let competencias = [], habilidades = [], bases = [], ref = [];
+                    let secaoAtual = "";
+
+                    for(let i = 1; i < linhas.length; i++) {
+                        const l = linhas[i].trim();
+                        if(l.includes("COMPETÊNCIAS")) { secaoAtual = "comp"; continue; }
+                        if(l.includes("HABILIDADES")) { secaoAtual = "hab"; continue; }
+                        if(l.includes("BASES TECNOLÓGICAS")) { secaoAtual = "bas"; continue; }
+                        if(l.includes("BIBLIOGRAFIA")) { secaoAtual = "ref"; continue; }
+
+                        if(secaoAtual === "comp") competencias.push(l);
+                        if(secaoAtual === "hab") habilidades.push(l);
+                        if(secaoAtual === "bas") bases.push(l);
+                        if(secaoAtual === "ref") ref.push(l);
+                    }
+
+                    const dadosFinal = {
+                        componente_curricular: nomeComponente,
+                        competencias_especificas: competencias.length > 0 ? competencias : ["⚠️ PENDENTE"],
+                        unidade_tematica_campos_de_atuacao: ["⚠️ PENDENTE"],
+                        habilidades: habilidades.length > 0 ? habilidades : ["⚠️ PENDENTE"],
+                        objetos_de_conhecimento: ["⚠️ PENDENTE"],
+                        bases_tecnologicas: bases.length > 0 ? bases : ["⚠️ PENDENTE"],
+                        praticas_de_laboratorio: ["⚠️ PENDENTE"],
+                        recursos_didaticos: ["⚠️ PENDENTE"],
+                        referencias: ref.length > 0 ? ref : ["⚠️ PENDENTE"]
+                    };
+
+                    await setDoc(doc(db, "disciplinas", nomeComponente), dadosFinal);
+                    sucessoCount++;
+
+                } catch (err) {
+                    console.error("Erro ao importar item: ", err);
+                }
+            }
+
+            showToast(`✅ Importação concluída! ${sucessoCount} matérias adicionadas.`, "success");
+            btn.innerHTML = "🚀 Base Importada!";
+            btn.style.background = "var(--success)";
+            
+            await carregarDisciplinas();
+        });
+
+        carregarDisciplinas();
+    </script>
+</body>
+</html>

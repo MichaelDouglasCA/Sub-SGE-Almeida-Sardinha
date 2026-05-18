@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" id="meta-theme-color" content="#f5f6fa">
+    <title>Gerenciador ANP - EE Almeida Sardinha</title>
+    
+    <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+<link rel="stylesheet" href="./CSS/anp.css">
+  
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div id="loading-screen"><div class="spinner"></div><h3 style="color: var(--primary-color);">A iniciar sistema...</h3></div>
+
+<div id="relatorio-container" style="display: none;"></div>
+
+<div id="auth-wrapper">
+    <div class="auth-card">
+        <img src="/Assets/Imagens/sardinha.jpg" alt="Escola Estadual Almeida Sardinha" class="auth-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <div style="display:none; font-size: 50px; margin-bottom: 15px;">🏫</div>
+        <h2>Gerenciador de ANP</h2>
+        <h3>Escola Estadual Almeida Sardinha</h3>
+        <p>Acesse a sua conta para gerenciar e planejar as Aulas Não Presenciais.</p>
+        <form id="loginForm">
+            <input type="email" id="emailInput" autocomplete="username" placeholder="✉️ E-mail de acesso" required>
+            <input type="password" id="passInput" autocomplete="current-password" placeholder="🔑 Sua senha secreta" required>
+            <p id="auth-msg" style="color: var(--accent-color); font-size: 13px; min-height: 20px; margin: 5px 0 10px 0;"></p>
+            <button type="submit" class="btn-gerar">🔐 Entrar no Sistema</button>
+            <button type="button" class="btn-limpar" id="btnRegister">📝 Registrar Novo Usuário</button>
+        </form>
+    </div>
+</div>
+
+<div id="app-container" class="container">
+    <div class="header-top">
+        <h1>🏫 Gestão de Aulas e Protocolos</h1>
+        <div class="header-acoes">
+            <button id="btnTheme" style="background:#353b48; padding:8px 15px; font-size:12px;" title="Alternar Visual">🌙 Escuro</button>
+            <button class="btn-logout" id="btnLogout">🚪 Sair</button>
+        </div>
+    </div>
+    
+    <div id="status-bar">
+        <span id="status-rede" class="status-api">🟢 ONLINE - Sincronizado</span>
+        <span id="status-user" class="status-firebase">👤 Autenticado</span>
+    </div>
+
+    <div class="tabs-nav">
+        <button class="tab-btn active" onclick="mudarAba('aba-novo')">📝 Área de Trabalho</button>
+        <button class="tab-btn" onclick="mudarAba('aba-pastas'); carregarPastas()">📂 Histórico de Aulas</button>
+        <button class="tab-btn" onclick="mudarAba('aba-plano')">📘 Plano de Curso (PDF)</button>
+    </div>
+
+    <div id="aba-novo" class="tab-content active">
+        <div id="aviso-edicao" style="display:none; background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 5px solid #d35400; margin-bottom: 20px; font-weight: bold; color: #d35400; display:flex; justify-content:space-between; align-items:center;">
+            <span>✏️ MODO DE EDIÇÃO: Ao gerar, o registo original no histórico será substituído pelo novo.</span>
+            <button type="button" onclick="cancelarEdicao()" style="padding: 6px 12px; font-size: 13px; background: #d35400; border:none; color:white; border-radius:6px; cursor:pointer;">❌ Cancelar</button>
+        </div>
+
+        <form id="aulaForm">
+            <div class="section-title">👤 1. Dados Básicos do Professor</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="required">👨‍🏫 Professor(a):</label>
+                    <input type="text" id="professor" class="auto-save" placeholder="Seu nome completo">
+                </div>
+                <div class="form-group">
+                    <label class="required">📚 Componente Curricular:</label>
+                    <input type="text" id="componente" list="lista-materias" class="auto-save" placeholder="Ex: Matemática">
+                    <datalist id="lista-materias"><option value="Informática"></option><option value="Matemática"></option><option value="Língua Portuguesa"></option><option value="Física"></option><option value="Projeto de Vida"></option></datalist>
+                </div>
+                <div class="form-group">
+                    <label class="required">🎓 Turma:</label>
+                    <input type="text" id="turma" list="lista-turmas" class="auto-save" placeholder="Ex: 11.01">
+                    <datalist id="lista-turmas"><option value="11.01"></option><option value="12.01"></option><option value="13.01"></option><option value="14.01"></option></datalist>
+                </div>
+                <div class="form-group">
+                    <label class="required">👥 Qtd. Alunos (Linhas p/ Assinatura):</label>
+                    <input type="number" id="qtdAlunos" value="30" min="1" class="auto-save">
+                </div>
+                <div class="form-group full-width">
+                    <label>✍️ Validação da Ficha de Acompanhamento:</label>
+                    <select id="tipoAssinatura" class="auto-save">
+                        <option value="manual">✍️ Assinatura Manual (Imprimir e assinar com caneta)</option>
+                        <option value="digital">💻 Assinatura Digital (Automática com o nome do professor)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-title">📅 2. Organização das Aulas</div>
+            
+            <div class="date-shortcuts">
+                <button type="button" onclick="preencherDatasRapidas(0)" title="Preenche as datas com o dia de hoje">📅 Data: Hoje</button>
+                <button type="button" onclick="preencherDatasRapidas(7)" title="Adiciona 7 dias a partir de hoje">📅 + 1 Semana</button>
+                <button type="button" onclick="preencherDatasRapidas(15)" title="Adiciona 15 dias a partir de hoje">📅 + 15 Dias</button>
+            </div>
+
+           <div class="form-grid">
+                <div class="form-group">
+                    <label class="required">▶️ Data de Início:</label>
+                    <input type="date" id="dataInicio" class="auto-save">
+                </div>
+                <div class="form-group">
+                    <label class="required">⏹️ Data de Término:</label>
+                    <span class="help-text" style="margin-bottom: 4px;">Pode ser a mesma que a Inicial.</span>
+                    <input type="date" id="dataFim" class="auto-save">
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">⏱️ Qtd. Aulas Aplicadas no Período:</label>
+                    <span class="help-text" style="margin-bottom: 4px; color: var(--info-color); font-weight: 600;">
+                        É este que calcula o tempo na ficha! (Ex: 2 = 100 min)
+                    </span>
+                    <input type="number" id="qtdAulas" value="2" min="1" class="auto-save">
+                </div>
+                <div class="form-group">
+                    <label class="required">📅 Carga Horária Semanal Total:</label>
+                    <span class="help-text" style="margin-bottom: 4px;">
+                        Apenas informativo na tabela (Qtd. total da matéria na semana).
+                    </span>
+                    <input type="number" id="qtdAulasSemana" value="4" min="1" class="auto-save">
+                </div>
+               
+            </div>
+
+            <div class="section-title">🧠 3. Conteúdo Pedagógico e Metodologia</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>🎯 Unidade Temática (Campo):</label>
+                    <input type="text" id="campo" class="auto-save">
+                </div>
+                <div class="form-group">
+                    <label>🔑 Código da Habilidade:</label>
+                    <input type="text" id="habilidade" class="auto-save">
+                </div>
+                <div class="form-group full-width">
+                    <label>💡 Objeto do Conhecimento:</label>
+                    <input type="text" id="objeto" class="auto-save">
+                </div>
+                <div class="form-group full-width">
+                    <label>📝 Temática da Aula (Resumo):</label>
+                    <input type="text" id="tematica" class="auto-save">
+                </div>
+                <div class="form-group full-width">
+                    <label>⚙️ Desenvolvimento (Passo a passo):</label>
+                    <textarea id="desenvolvimento" class="auto-save" placeholder="Digite aqui... a caixa ajustará o tamanho automaticamente"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label>📱 Modo de Envio ao Aluno:</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="envioVideoaula" class="auto-save"> 📹 Videoaula</label>
+                        <label><input type="checkbox" id="envioImpressa" class="auto-save"> 🖨️ Atividade Impressa</label>
+                        <label><input type="checkbox" id="envioWhatsapp" class="auto-save"> 💬 WhatsApp</label>
+                        <input type="text" id="envioOutro" placeholder="Outro formato..." style="flex: 1; min-width: 150px;" class="auto-save">
+                    </div>
+                </div>
+                <div class="form-group full-width">
+                    <label>📥 Retorno da Atividade (Avaliação):</label>
+                    <span class="help-text">O que o aluno entrega? (Ex: Foto, Ficha, etc).</span>
+                    <textarea id="retorno" class="auto-save" placeholder="Digite aqui... a caixa ajustará o tamanho automaticamente"></textarea>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button type="button" class="btn-gerar" id="btnGerarTudo">🚀 Gerar e Salvar Documentos</button>
+                <button type="button" class="btn-limpar" id="btnLimparForm" onclick="confirmarLimpeza()">🧹 Limpar Tudo</button>
+            </div>
+        </form>
+
+        <div id="resultado-container">
+            <div class="btn-container" style="margin-bottom: 30px; background: #e8f8f5; border: 2px solid var(--secondary-color);">
+                <button type="button" class="btn-imprimir" id="btnImpFichas">🖨️ Imprimir Apenas Fichas</button>
+                <button type="button" class="btn-imprimir-protocolo" id="btnImpProtocolo">🖨️ Imprimir Apenas Protocolos</button>
+            </div>
+
+            <div id="documentos-gerados"></div>
+        </div>
+    </div>
+
+    <div id="aba-pastas" class="tab-content">
+        <h2 style="color: var(--primary-color);">📂 Histórico de Registos</h2>
+        
+        <div class="stats-dashboard">
+            <div class="stat-box">
+                <h4>Total Gerado</h4>
+                <span id="stat-total">0</span>
+            </div>
+            <div class="stat-box success">
+                <h4>✅ Assinados</h4>
+                <span id="stat-assinado">0</span>
+            </div>
+            <div class="stat-box warning">
+                <h4>⏳ Pendentes</h4>
+                <span id="stat-pendente">0</span>
+            </div>
+        </div>
+
+        <div style="background: #fff3cd; padding: 14px; border-radius: 8px; border-left: 5px solid #d35400; margin-bottom: 15px; font-size: 13px; color: #d35400; line-height: 1.5;">
+            ⚠️ <b>Aviso:</b> Os registos do histórico são <b>apagados automaticamente 30 dias após a sua criação</b>. Utilize os botões abaixo para baixar o seu backup.
+        </div>
+        
+        <div class="relatorio-actions" style="display: flex; gap: 10px; margin-bottom: 20px; width: 100%;">
+            <button id="btnRelatorio" style="background: var(--primary-color); color: white; flex: 1; padding: 12px; font-size: 15px;">📊 Baixar Relatório (PDF)</button>
+            <button id="btnExportarCSV" style="background: #27ae60; color: white; flex: 1; padding: 12px; font-size: 15px;">📗 Exportar para Excel (CSV)</button>
+        </div>
+
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 15px;">
+            <label style="font-weight: bold; margin-bottom: 10px; display: block; color: var(--primary-color);">🔍 Filtros Avançados e Impressão Lote</label>
+            
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                <input type="month" id="filtroMesHist" class="search-bar" style="margin-bottom: 0; width: auto; flex: 1; min-width: 140px; padding: 10px;" title="Mês e Ano">
+                
+                <select id="filtroStatus" class="search-bar" style="margin-bottom: 0; width: auto; flex: 1; min-width: 180px; padding: 10px;">
+                    <option value="todos">Todas (Assinaturas)</option>
+                    <option value="pendente_ass">⏳ Pendente Assinatura</option>
+                    <option value="assinado">✅ Assinado</option>
+                </select>
+
+                <select id="filtroEvidencia" class="search-bar" style="margin-bottom: 0; width: auto; flex: 1; min-width: 180px; padding: 10px;">
+                    <option value="todos">Todas (Evidências)</option>
+                    <option value="pendente_evid">⏳ Sem Evidência</option>
+                    <option value="com_evid">✅ Com Evidência</option>
+                </select>
+            </div>
+            
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="inputBusca" class="search-bar" style="margin-bottom: 0; flex: 2; min-width: 200px; padding: 10px;" placeholder="🔍 Procurar por Turma, Componente ou Temática...">
+                <button id="btnImprimirMes" style="background: var(--secondary-color); font-size: 14px; padding: 10px 20px; flex: 1; min-width: 200px;">🖨️ Imprimir Tudo do Filtro</button>
+            </div>
+        </div>
+
+        <div id="lista-pastas" style="margin-top: 10px;"><p>A carregar base de dados...</p></div>
+    </div>
+
+    <div id="aba-plano" class="tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap;">
+            <h2 style="margin: 0; color: var(--primary-color);">📘 Plano de Curso</h2>
+            <button onclick="document.getElementById('pdf-viewer').requestFullscreen()" style="padding: 10px 18px; font-size: 13px; background: var(--info-color);">📺 Ver em Ecrã Inteiro</button>
+        </div>
+        <p style="color: #7f8fa6; font-size: 14px;">Utilize o atalho <b>Ctrl + F</b> dentro do leitor para procurar.</p>
+        <div class="pdf-viewer-container" id="pdf-viewer">
+            <object data="/Assets/PPP/plano.pdf" type="application/pdf" class="pdf-object"><p><a href="plano.pdf">Clique aqui para transferir o ficheiro PDF.</a></p></object>
+        </div>
+    </div>
+</div>
+
+<div class="footer-creditos">
+    Desenvolvido com 💻 por <b>Michael Douglas (CCG Studios)</b>
+</div>
+
+<script type="module" src="./JS/anp.js"></script>
+
+</body>
+</html>

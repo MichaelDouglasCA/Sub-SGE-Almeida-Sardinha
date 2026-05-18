@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gerenciador ANP - EE Almeida Sardinha</title>
+    
+    <link rel="icon" type="image/png" href="/favicon_io/android-chrome-512x512.png">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50; 
+            --secondary-color: #27ae60; 
+            --accent-color: #e74c3c; 
+            --info-color: #2980b9; 
+            --warning-color: #f39c12;
+            --bg-color: #f4f7f6;
+            --text-color: #2c3e50;
+            --border-color: #dcdde1;
+            --card-radius: 14px;
+        }
+
+        /* --- MODO ESCURO --- */
+        body.dark-mode { --bg-color: #121212; --text-color: #f5f6fa; --primary-color: #74b9ff; --border-color: #2f3640; }
+        body.dark-mode .container, body.dark-mode .auth-card, body.dark-mode .modal-content { background-color: #1e272e; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        body.dark-mode .form-group, body.dark-mode .btn-container, body.dark-mode .search-bar, body.dark-mode .pasta-card, body.dark-mode .checkbox-group, body.dark-mode .radio-Planejamento, body.dark-mode .pasta-detalhes, body.dark-mode #status-bar, body.dark-mode .dash-card, body.dark-mode .filter-bar { background-color: #2f3640; border-color: #353b48; color: #f5f6fa; }
+        body.dark-mode input:not([readonly]), body.dark-mode textarea, body.dark-mode select { background-color: #1e272e; color: #f5f6fa; border-color: #4a5463; }
+        body.dark-mode .checkbox-group label { background-color: #1e272e; border-color: #353b48; color: #f5f6fa; }
+        body.dark-mode .btn-acao { background-color: #353b48; color: #f5f6fa; border-color: #4a5463;}
+        body.dark-mode .ficha-oficial, body.dark-mode .protocolo-wrapper { background-color: #ffffff; color: #000; border-color: #1e272e; }
+        body.dark-mode .ficha-oficial *, body.dark-mode .protocolo-wrapper * { color: #000; }
+        body.dark-mode .protocolo-table th { background-color: #dfe4ea !important; color: #1e272e; }
+
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; display: flex; flex-direction: column; min-height: 100vh; transition: background-color 0.3s;}
+        .container { max-width: 1100px; margin: 0 auto; background: #fff; padding: 40px; border-radius: var(--card-radius); box-shadow: 0 8px 30px rgba(0,0,0,0.05); flex: 1; width: 100%; box-sizing: border-box; transition: background-color 0.3s;}
+        
+        #loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10000; }
+        .spinner { border: 4px solid rgba(0,0,0,0.1); border-left-color: var(--secondary-color); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- AUTH & MODAL --- */
+        #auth-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #2c3e50 0%, #2980b9 100%); display: none; justify-content: center; align-items: center; z-index: 9999; padding: 20px; box-sizing: border-box; }
+        .auth-card { background: #ffffff; padding: 40px 30px; border-radius: var(--card-radius); box-shadow: 0 20px 50px rgba(0,0,0,0.3); width: 100%; max-width: 420px; text-align: center; }
+        .auth-card input, .auth-card button { width: 100%; padding: 14px; border-radius: 8px; margin-bottom: 10px; box-sizing: border-box; font-size: 15px;}
+        .auth-card .btn-gerar { background: var(--secondary-color); color: #fff; border: none; font-weight: bold;}
+        .auth-card .btn-limpar { background: transparent; color: var(--primary-color); border: 2px solid var(--border-color); font-weight: bold;}
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 9000; backdrop-filter: blur(5px); }
+        .modal-content { background: #fff; padding: 30px; border-radius: var(--card-radius); width: 95%; max-width: 700px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .modal-header { font-size: 22px; font-weight: bold; color: var(--primary-color); margin-bottom: 10px; border-bottom: 3px solid var(--info-color); padding-bottom: 10px; }
+
+        #app-container { display: none; }
+
+        /* --- HEADER & NAV --- */
+        .header-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 15px;}
+        .header-top h1 { color: var(--primary-color); margin: 0; font-size: 26px; display: flex; align-items: center; gap: 10px;}
+        .header-acoes { display: flex; gap: 10px; align-items: center; }
+        
+        .tabs-nav { display: flex; gap: 12px; margin-bottom: 30px; overflow-x: auto; white-space: nowrap; padding-bottom: 5px; -webkit-overflow-scrolling: touch;}
+        .tab-btn { flex: 0 0 auto; background: #f1f2f6; border: 1px solid var(--border-color); font-size: 15px; font-weight: bold; color: #57606f; cursor: pointer; padding: 14px 22px; border-radius: 8px; transition: 0.3s; display: flex; align-items: center; gap: 8px;}
+        .tab-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); box-shadow: 0 4px 15px rgba(44, 62, 80, 0.2);}
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- DASHBOARD --- */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .dash-card { background: #fff; border: 1px solid var(--border-color); padding: 25px; border-radius: var(--card-radius); transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.02);}
+        .dash-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+        .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .dash-title { font-size: 14px; font-weight: bold; color: #7f8fa6; text-transform: uppercase; letter-spacing: 0.5px;}
+        .dash-value { font-size: 40px; font-weight: 900; color: var(--primary-color); }
+        
+        /* Gráfico Mensal */
+        .chart-container { background: #fafbfc; border: 1px solid var(--border-color); border-radius: var(--card-radius); padding: 25px; margin-top: 20px; }
+        .chart-title { font-size: 16px; font-weight: 800; color: var(--primary-color); margin-bottom: 20px; }
+        .chart-bars { display: flex; align-items: flex-end; gap: 15px; height: 200px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color); overflow-x: auto;}
+        .bar-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 50px;}
+        .bar { width: 40px; background: var(--info-color); border-radius: 4px 4px 0 0; transition: height 1s ease; position: relative;}
+        .bar span { position: absolute; top: -25px; width: 100%; text-align: center; font-weight: bold; font-size: 13px; color: var(--primary-color);}
+        .bar-label { margin-top: 10px; font-size: 12px; font-weight: bold; color: #7f8fa6; text-transform: uppercase;}
+
+        /* --- FORMULÁRIOS --- */
+        .section-title { margin-top: 35px; font-size: 17px; font-weight: 800; color: var(--primary-color); border-bottom: 2px solid var(--info-color); padding-bottom: 8px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;}
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .form-group { display: flex; flex-direction: column; background: #fafbfc; padding: 18px; border-radius: 10px; border: 1px solid var(--border-color); transition: 0.3s;}
+        .form-group.full-width { grid-column: span 2; }
+        label { font-weight: 700; margin-bottom: 6px; font-size: 13px; color: var(--primary-color); }
+        .help-text { font-size: 12px; color: #7f8fa6; margin-bottom: 8px; font-style: italic;}
+        input, textarea, select { padding: 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; background: #fff; transition: 0.3s; width: 100%; box-sizing: border-box;}
+        input:focus, textarea:focus, select:focus { border-color: var(--info-color); outline: none; box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.15); }
+        
+        .checkbox-group { display: flex; gap: 10px; flex-wrap: wrap; padding: 12px; background: #fff; border-radius: 8px; border: 1px solid var(--border-color);}
+        .checkbox-group label { display: flex; align-items: center; gap: 8px; cursor: pointer; background: #f8f9fa; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border-color); margin:0; font-size: 13px; font-weight: bold;}
+        .checkbox-group label.tec { border-left: 4px solid var(--warning-color); } 
+        .checkbox-group label.base { border-left: 4px solid var(--info-color); }
+        
+        button { background-color: var(--primary-color); color: white; border: none; padding: 14px 22px; font-size: 14px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        button:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+        .btn-gerar { background-color: var(--secondary-color); font-size: 16px; padding: 16px 30px;}
+        
+        /* --- HISTÓRICO & UPLOADS --- */
+        .filter-bar { display: flex; gap: 15px; background: #f8f9fa; padding: 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px; flex-wrap: wrap;}
+        .filter-bar select, .filter-bar input { flex: 1; min-width: 200px; }
+        
+        .pasta-card { background: #fff; border: 1px solid var(--border-color); border-left: 6px solid var(--info-color); border-radius: var(--card-radius); padding: 22px; margin-bottom: 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); transition: 0.3s;}
+        .pasta-card:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.06); }
+        .pasta-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;}
+        .pasta-titulo { font-size: 17px; font-weight: 900; color: var(--primary-color); }
+        .pasta-acoes { display: flex; gap: 8px; flex-wrap: wrap;}
+        .btn-acao { background: #f1f2f6; color: var(--primary-color); padding: 8px 12px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border-color); cursor: pointer; font-weight: bold;}
+        .btn-acao.view { background: #f1c40f; color: #1e272e; border-color: #f1c40f; }
+        .btn-acao.delete { background: #e74c3c; color: white; border-color: #e74c3c;}
+        .pasta-detalhes { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px dashed var(--border-color); font-size: 14px; line-height: 1.6; margin-bottom: 15px;}
+        
+        .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .upload-wrapper { position: relative; overflow: hidden; width: 100%; }
+        .upload-wrapper input[type=file] { font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; height: 100%; }
+        .btn-upload { background-color: var(--primary-color); width: 100%; padding: 10px; font-size: 12px; }
+        .btn-upload.tec { background-color: var(--info-color); }
+        
+        .badge { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;}
+        .badge-success { background: #e8f8f5; color: var(--secondary-color); border: 1px solid var(--secondary-color); }
+        .badge-warning { background: #fff3cd; color: var(--warning-color); border: 1px solid var(--warning-color); }
+
+        /* --- PDF AVANÇADO --- */
+        #resultado-container { display: none; margin-top: 40px; }
+        .conjunto-documento { margin-bottom: 0; padding-bottom: 0; border: none; }
+        
+        .ficha-oficial { border: 2px solid var(--primary-color); border-radius: 8px; padding: 25px; margin-bottom: 20px; background: #fff; color: #000; font-family: Arial, sans-serif; }
+        .ficha-cabecalho { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px; margin-bottom: 15px; text-align: center; }
+        .ficha-cabecalho img { max-height: 60px; object-fit: contain; }
+        .titulo-box h3 { font-size: 16px; font-weight: 900; margin: 5px 0;}
+        .tabela-ficha { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 15px; }
+        .tabela-ficha td { border: 1px solid #000; padding: 10px; vertical-align: top;}
+        .assinaturas { display: flex; justify-content: space-around; align-items: flex-end; margin-top: 25px; text-align: center; font-size: 13px; font-weight: bold; color: #000; min-height: 40px;}
+        .ass-manual { width: 40%; border-top: 1px solid #000; padding-top: 5px; }
+        .ass-digital { width: 42%; border: 2px dashed #333; border-radius: 6px; padding: 10px; font-family: monospace; font-size: 11px; }
+        
+        .protocolo-wrapper { padding-top: 10px; }
+        .protocolo-table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; text-align: center; }
+        .protocolo-table th, .protocolo-table td { border: 1px solid #000; padding: 8px 4px; }
+        .protocolo-table th { background-color: #e2e2e2 !important; font-weight: bold; color: #000;}
+
+        #status-bar { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 20px; padding: 12px 20px; background: #e8eaed; border-radius: 8px; border: 1px solid var(--border-color);}
+        
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background-color: var(--primary-color); color: white; padding: 16px 24px; border-radius: 8px; font-size: 14px; font-weight: bold; opacity: 0; transform: translateX(100%); transition: 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.3);}
+        .toast.show { opacity: 1; transform: translateX(0); }
+        .toast.success { border-left: 6px solid var(--secondary-color); }
+        .toast.error { background-color: var(--accent-color); border-left: 6px solid #c0392b; }
+        .toast.info { background-color: var(--info-color); border-left: 6px solid #2980b9; }
+
+        @media print {
+            @page { size: A4; margin: 10mm; }
+            body { background-color: #fff; padding: 0; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            #auth-wrapper, #loading-screen, .tabs-nav, form, .header-top, .section-title, .btn-container, #status-bar, #toast-container, .modal-overlay, .dashboard-grid, .filter-bar, .chart-container { display: none !important; }
+            .container { box-shadow: none; max-width: 100%; padding: 0; border: none; margin: 0; }
+            #resultado-container { display: block !important; margin-top: 0; border: none; padding: 0;}
+            
+            body.print-fichas .apenas-protocolo { display: none !important; }
+            body.print-protocolo .apenas-ficha { display: none !important; }
+            
+            .conjunto-documento { break-after: page; page-break-after: always; }
+            .apenas-ficha, .apenas-protocolo { break-after: page; page-break-after: always; }
+            .conjunto-documento:last-child, .apenas-ficha:last-child, .apenas-protocolo:last-child { break-after: auto; page-break-after: auto; }
+            
+            .tabela-ficha td, .protocolo-table th, .protocolo-table td { border-color: #000; color: #000; }
+            .protocolo-table th { background-color: #ddd !important; color: #000; }
+            tr { page-break-inside: avoid; break-inside: avoid; }
+        }
+        @media (max-width: 768px) { .form-grid, .upload-grid { grid-template-columns: 1fr; } .form-group.full-width { grid-column: span 1; } }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div id="loading-screen"><div class="spinner"></div><h3 style="color: var(--primary-color);">Iniciando Motor do Sistema...</h3></div>
+
+<div id="modalPerfil" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">👤 Configuração de Perfil e Matriz</div>
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>👨‍🏫 Nome Completo do Professor:</label>
+            <input type="text" id="perfilNome" placeholder="Ex: Prof. João da Silva">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>🎓 Turmas que você atua:</label>
+            <div class="checkbox-group" id="perfilTurmasContainer"></div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: 20px;">
+            <div class="form-group">
+                <label style="color: var(--info-color);">📘 Disciplinas (Base Comum):</label>
+                <div class="checkbox-group" id="perfilDiscBaseContainer"></div>
+            </div>
+            <div class="form-group">
+                <label style="color: var(--warning-color);">⚙️ Disciplinas (Técnicas/Específicas):</label>
+                <div class="checkbox-group" id="perfilDiscTecContainer"></div>
+            </div>
+        </div>
+
+        <button onclick="salvarPerfilProfessor()" style="width: 100%; background: var(--secondary-color); font-size: 16px; padding: 16px;">💾 Salvar Configurações</button>
+        <button onclick="fecharModalPerfil()" style="width: 100%; background: transparent; color: var(--primary-color); margin-top: 10px; border: 1px solid var(--border-color);" id="btnCancelarPerfil">❌ Cancelar</button>
+    </div>
+</div>
+
+<div id="auth-wrapper">
+    <div class="auth-card">
+        <img src="sardinha.jpg" alt="Escola" class="auth-logo-img" style="height: 80px; margin-bottom: 20px;" onerror="this.style.display='none';">
+        <h2 style="color: var(--primary-color); margin: 0;">Gestor ANP</h2>
+        <h3 style="color: var(--info-color); font-size: 12px; margin-bottom: 25px;">EE ALMEIDA SARDINHA</h3>
+        <form id="loginForm">
+            <input type="email" id="emailInput" autocomplete="username" placeholder="✉️ Seu E-mail Institucional" required>
+            <input type="password" id="passInput" autocomplete="current-password" placeholder="🔑 Senha de Acesso" required>
+            <p id="auth-msg" style="color: var(--accent-color); font-size: 13px; min-height: 20px;"></p>
+            <button type="submit" class="btn-gerar">🔐 Acessar Sistema</button>
+            <button type="button" class="btn-limpar" id="btnRegister">📝 Solicitar Cadastro</button>
+        </form>
+    </div>
+</div>
+
+<div id="app-container" class="container">
+    <div class="header-top">
+        <h1>🏫 Gestão Inteligente de ANP</h1>
+        <div class="header-acoes">
+            <button onclick="abrirModalPerfil()" style="background:var(--info-color); padding:10px 15px;">👤 Perfil</button>
+            <button id="btnTheme" style="background:#353b48; padding:10px 15px;">🌙</button>
+            <button class="btn-logout" id="btnLogout" style="background: var(--accent-color); padding:10px 15px;">🚪 Sair</button>
+        </div>
+    </div>
+    
+    <div id="status-bar">
+        <span id="status-rede" class="status-api">🟢 Conectado ao Servidor SEDUC</span>
+        <span id="status-user" class="status-firebase">👤 Autenticado</span>
+    </div>
+
+    <div class="tabs-nav">
+        <button class="tab-btn active" onclick="mudarAba('aba-dashboard')">📊 Dashboard</button>
+        <button class="tab-btn" onclick="mudarAba('aba-novo')">📝 Gerar Nova ANP</button>
+        <button class="tab-btn" onclick="mudarAba('aba-pastas'); carregarPastas()">📂 Histórico / Uploads</button>
+    </div>
+
+    <div id="aba-dashboard" class="tab-content active">
+        <div class="dashboard-grid">
+            <div class="dash-card">
+                <div class="dash-header"><span class="dash-title">Total de Alunos Atingidos</span> <span>👥</span></div>
+                <div class="dash-value" id="dash-alunos">0</div>
+                <div style="font-size: 12px; color: #7f8fa6; margin-top: 10px;">Somatório das turmas.</div>
+            </div>
+            <div class="dash-card" style="border-bottom: 4px solid var(--warning-color);">
+                <div class="dash-header"><span class="dash-title">ANPs Pendentes</span> <span>⏳</span></div>
+                <div class="dash-value" id="dash-pendentes" style="color: var(--warning-color);">0</div>
+                <div style="font-size: 12px; color: #7f8fa6; margin-top: 10px;">Anexe fotos p/ concluir.</div>
+            </div>
+            <div class="dash-card" style="border-bottom: 4px solid var(--secondary-color);">
+                <div class="dash-header"><span class="dash-title">ANPs Concluídas</span> <span>✅</span></div>
+                <div class="dash-value" id="dash-concluidas" style="color: var(--secondary-color);">0</div>
+                <div style="font-size: 12px; color: #7f8fa6; margin-top: 10px;">Protocolo e Evidência OK.</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-title">📊 Análise Mensal de Produção (ANPs)</div>
+            <div class="chart-bars" id="chartMensal">
+                </div>
+        </div>
+    </div>
+
+    <div id="aba-novo" class="tab-content">
+        <div id="aviso-edicao" style="display:none; background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 5px solid var(--warning-color); margin-bottom: 20px; font-weight: bold; color: #d35400; justify-content:space-between; align-items:center;">
+            <span>✏️ MODO DE EDIÇÃO: Substituindo ANP anterior.</span>
+            <button type="button" onclick="cancelarEdicao()" style="padding: 8px 15px; font-size: 13px; background: var(--accent-color);">❌ Cancelar</button>
+        </div>
+
+        <form id="aulaForm">
+            <div class="section-title">👤 1. Turma e Componente Curricular</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>🎓 Turma:</label>
+                    <select id="turma" class="auto-save" onchange="atualizarComponentesDropdown();">
+                        <option value="">Selecione a Turma...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📚 Componente Curricular:</label>
+                    <div style="display: flex; gap: 10px; width: 100%;">
+                        <select id="componente" class="auto-save" onchange="buscarGradeAutomatica()" style="flex:1;">
+                            <option value="">Selecione uma turma primeiro...</option>
+                        </select>
+                        <button type="button" title="Adicionar Manualmente" onclick="toggleManualComp()" style="padding: 10px; background: var(--primary-color);">➕</button>
+                    </div>
+                    <input type="text" id="componenteManual" placeholder="Digite a disciplina manual..." style="display: none; margin-top: 10px;" class="auto-save">
+                </div>
+                <div class="form-group">
+                    <label>👥 Qtd. Alunos (Linhas no Protocolo):</label>
+                    <input type="number" id="qtdAlunos" value="30" min="1" class="auto-save">
+                </div>
+                <div class="form-group">
+                    <label>✍️ Validação da Ficha:</label>
+                    <select id="tipoAssinatura" class="auto-save">
+                        <option value="manual">✍️ Manual (Imprimir e assinar)</option>
+                        <option value="digital">💻 Digital (Assinado pelo Sistema)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-title">📅 2. Prazos e Calendário Inteligente</div>
+            <div style="background: #e8f8f5; border-left: 5px solid var(--secondary-color); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; color: var(--primary-color);">
+                <b>Regra ANP Oficial:</b> Apenas horários estendidos (ex: 17:25, 18:15 ou >=22h) da grade são contabilizados automaticamente. O documento gerado conterá apenas a Data de Retirada e a Data de Devolução.
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>▶️ Data da Retirada (Início):</label>
+                    <input type="date" id="dataInicio" class="auto-save" onchange="sugerirDataDevolucao(); buscarGradeAutomatica()">
+                </div>
+                <div class="form-group">
+                    <label>⏹️ Data da Devolução (Recebimento):</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="date" id="dataFim" class="auto-save" onchange="buscarGradeAutomatica()" style="flex: 1;">
+                        <button type="button" onclick="sugerirDataDevolucao()" title="Calcular +7 dias úteis pulando feriados" style="padding: 10px; background: var(--info-color);">🪄 Auto</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>⏱️ Qtd. Aulas Equivalentes (C.H.):</label>
+                    <input type="number" id="qtdAulas" value="2" min="1" class="auto-save">
+                </div>
+                <div class="form-group">
+                    <label>🔄 Dias Previstos (Automático p/ 17:25+):</label>
+                    <span class="help-text" id="aviso-grade">Aguardando preenchimento...</span>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="dia_1" value="1" class="dia-semana auto-save"> Seg</label>
+                        <label><input type="checkbox" id="dia_2" value="2" class="dia-semana auto-save"> Ter</label>
+                        <label><input type="checkbox" id="dia_3" value="3" class="dia-semana auto-save"> Qua</label>
+                        <label><input type="checkbox" id="dia_4" value="4" class="dia-semana auto-save"> Qui</label>
+                        <label><input type="checkbox" id="dia_5" value="5" class="dia-semana auto-save"> Sex</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">🧠 3. Conteúdo e Metodologia</div>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>📝 Temática da Aula (Título Resumido):</label>
+                    <input type="text" id="tematica" class="auto-save" placeholder="Ex: Introdução a Redes...">
+                </div>
+                <div class="form-group">
+                    <label>🎯 Eixo / Unidade Temática:</label>
+                    <input type="text" id="campo" class="auto-save">
+                </div>
+                <div class="form-group">
+                    <label>🔑 Código da Habilidade (BNCC):</label>
+                    <input type="text" id="habilidade" class="auto-save">
+                </div>
+                <div class="form-group full-width">
+                    <label>💡 Objeto do Conhecimento:</label>
+                    <input type="text" id="objeto" class="auto-save">
+                </div>
+                <div class="form-group full-width">
+                    <label>⚙️ Desenvolvimento (Passo a passo):</label>
+                    <textarea id="desenvolvimento" class="auto-save"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label>📱 Meio de Envio ao Aluno:</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="envioVideoaula" class="auto-save"> 📹 Videoaula/Meet</label>
+                        <label><input type="checkbox" id="envioImpressa" class="auto-save"> 🖨️ Ficha Impressa</label>
+                        <label><input type="checkbox" id="envioWhatsapp" class="auto-save"> 💬 WhatsApp</label>
+                        <input type="text" id="envioOutro" placeholder="Outro..." style="flex: 1;" class="auto-save">
+                    </div>
+                </div>
+                <div class="form-group full-width">
+                    <label>📥 Forma de Retorno (Avaliação):</label>
+                    <textarea id="retorno" class="auto-save" placeholder="O que o aluno deve entregar?"></textarea>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button type="button" class="btn-gerar" id="btnGerarTudo">🚀 Gerar ANP Enxuta</button>
+                <button type="button" class="btn-limpar" onclick="cancelarEdicao()">🧹 Limpar Formulário</button>
+            </div>
+        </form>
+
+        <div id="resultado-container">
+            <div class="btn-container" style="margin-bottom: 30px; background: #e8f8f5; border: 2px solid var(--secondary-color);">
+                <button type="button" class="btn-imprimir" id="btnImpFichas">🖨️ Imprimir Ficha</button>
+                <button type="button" class="btn-imprimir-protocolo" id="btnImpProtocolo">🖨️ Imprimir Protocolo</button>
+            </div>
+            <div id="documentos-gerados"></div>
+        </div>
+    </div>
+
+    <div id="aba-pastas" class="tab-content">
+        <h2 style="color: var(--primary-color); margin-top: 0; margin-bottom: 20px;">📂 Histórico e Upload de Evidências</h2>
+        
+        <div class="filter-bar">
+            <select id="filterTurma"><option value="">🏫 Todas as Turmas</option></select>
+            <select id="filterStatus">
+                <option value="">📌 Todos os Status</option>
+                <option value="pendente">⏳ Pendentes (Falta Arquivo)</option>
+                <option value="concluido">✅ Concluídos (Arquivos OK)</option>
+            </select>
+            <input type="text" id="inputBusca" placeholder="🔍 Buscar por Disciplina...">
+            <button id="btnAplicarFiltro" style="background: var(--info-color); padding: 12px 20px;">🔎 Filtrar</button>
+        </div>
+
+        <div id="lista-pastas" style="margin-top: 10px;"><p>Sincronizando histórico...</p></div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, getDocs, getDocsFromCache, query, where, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+    
+    const firebaseConfig = {
+        apiKey: "AIzaSyDsZ19-3h_2vgkGXs0qxPYkslwd93sq-S0",
+        authDomain: "pibid-d8d73.firebaseapp.com",
+        projectId: "pibid-d8d73",
+        storageBucket: "pibid-d8d73.firebasestorage.app",
+        messagingSenderId: "1061664782089",
+        appId: "1:1061664782089:web:af3ecfd0004315cb2245d8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const storage = getStorage(app);
+    let db;
+    try { db = initializeFirestore(app, { localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()}) }); } 
+    catch(e) { db = getFirestore(app); }
+
+    // --- MATRIZ E GRADE (INCLUI HORÁRIOS PARA VERIFICAÇÃO > 17:25) ---
+    const materiasTecnicas = [
+        "INFORMÁTICA BÁSICA APLICADA", "ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES",
+        "LINGUAGEM PARA DESENVOLVIMENTO WEB I", "LINGUAGEM PARA DESENVOLVIMENTO WEB II",
+        "INTRODUÇÃO A REDES DE COMPUTADORES", "REDES DE COMPUTADORES",
+        "INTRODUÇÃO À ALGORITIMOS", "LÓGICA DE PROGRAMAÇÃO I",
+        "MONTAGEM E MANUTENÇÃO DE COMPUTADORES.", "SISTEMAS OPERACIONAIS", "BANCO DE DADOS",
+        "GESTÃO DE NEGÓCIOS E EMPREENDEDORISMO", "MARKENTING RURAL",
+        "CADEIA PRODUTIVA ANIMAL", "LOGÍSTICA E DISTRIBUIÇÃO", "GESTÃO DE EMPRESAS RURAIS"
+    ];
+
+    const disciplinasPorTurma = {
+        "14.01/EMI.VESP-ANL": ["ARTE", "GESTÃO DE NEGÓCIOS E EMPREENDEDORISMO", "QUÍMICA", "MATEMÁTICA", "INFORMÁTICA BÁSICA APLICADA", "ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES", "LÍNGUA INGLESA", "EDUCAÇÃO FÍSICA", "FÍSICA", "SOCIOLOGIA", "BIOLOGIA", "LÍNGUA PORTUGUESA E SUAS LITERATURAS", "GEOGRAFIA", "LINGUAGEM PARA DESENVOLVIMENTO WEB I", "INTRODUÇÃO A REDES DE COMPUTADORES", "FILOSOFIA", "INTRODUÇÃO À ALGORITIMOS", "HISTÓRIA", "PROJETO DE VIDA"],
+        "24.01/EMI.VESP-ANL": ["QUÍMICA", "REDES DE COMPUTADORES", "GEOGRAFIA", "BIOLOGIA", "HISTÓRIA", "LÓGICA DE PROGRAMAÇÃO I", "EDUCAÇÃO FÍSICA", "LÍNGUA INGLESA", "MONTAGEM E MANUTENÇÃO DE COMPUTADORES.", "LÍNGUA PORTUGUESA E SUAS LITERATURAS", "MATEMÁTICA", "FÍSICA", "SOCIOLOGIA", "INFORMÁTICA BÁSICA APLICADA", "FILOSOFIA", "ARTE", "SISTEMAS OPERACIONAIS", "INTRODUÇÃO À ALGORITIMOS", "PROJETO DE VIDA"],
+        "34.01/EMI.VESP-ANL": ["MARKENTING RURAL", "BIOLOGIA", "CADEIA PRODUTIVA ANIMAL", "GEOGRAFIA", "QUÍMICA", "LOGÍSTICA E DISTRIBUIÇÃO", "LÍNGUA INGLESA", "ELABORAÇÃO DE PROJETOS E INICIAÇÃO CIENTÍFICA", "EDUCAÇÃO FÍSICA", "MATEMÁTICA", "GESTÃO DE EMPRESAS RURAIS", "LÍNGUA PORTUGUESA", "PROJETO DE VIDA", "SOCIOLOGIA", "HISTÓRIA", "FÍSICA"],
+        "92.01/EF.VESP-ANL": ["MATEMÁTICA", "GEOGRAFIA", "HISTÓRIA", "CIÊNCIAS", "LÍNGUA PORTUGUESA", "EDUCAÇÃO FÍSICA", "ENSINO RELIGIOSO", "ARTE", "LÍNGUA INGLESA"]
+    };
+
+    const gradePorTurma = {
+        "34.01/EMI.VESP-ANL": {
+            "MARKENTING RURAL": [{ diaSemana: 1, hora: "13:00" }, { diaSemana: 2, hora: "14:40" }],
+            "CADEIA PRODUTIVA ANIMAL": [{ diaSemana: 1, hora: "14:40" }, { diaSemana: 1, hora: "17:25" }],
+            "QUÍMICA": [{ diaSemana: 1, hora: "16:35" }, { diaSemana: 1, hora: "18:15" }],
+            "LOGÍSTICA E DISTRIBUIÇÃO": [{ diaSemana: 2, hora: "13:00" }, { diaSemana: 2, hora: "17:25" }],
+            "ELABORAÇÃO DE PROJETOS E INICIAÇÃO CIENTÍFICA": [{ diaSemana: 2, hora: "15:45" }, { diaSemana: 3, hora: "17:25" }],
+            "LÍNGUA PORTUGUESA": [{ diaSemana: 4, hora: "17:25" }],
+            "FÍSICA": [{ diaSemana: 5, hora: "16:35" }, { diaSemana: 5, hora: "17:25" }]
+        },
+        "24.01/EMI.VESP-ANL": {
+            "REDES DE COMPUTADORES": [{ diaSemana: 4, hora: "17:25" }],
+            "BIOLOGIA": [{ diaSemana: 1, hora: "17:25" }],
+            "HISTÓRIA": [{ diaSemana: 1, hora: "18:15" }],
+            "LÓGICA DE PROGRAMAÇÃO I": [{ diaSemana: 2, hora: "17:25" }],
+            "LÍNGUA PORTUGUESA E SUAS LITERATURAS": [{ diaSemana: 3, hora: "17:25" }],
+            "MATEMÁTICA": [{ diaSemana: 3, hora: "18:15" }],
+            "INFORMÁTICA BÁSICA APLICADA": [{ diaSemana: 4, hora: "18:15" }],
+            "SISTEMAS OPERACIONAIS": [{ diaSemana: 5, hora: "17:25" }],
+            "INTRODUÇÃO À ALGORITIMOS": [{ diaSemana: 5, hora: "18:15" }]
+        },
+        "14.01/EMI.VESP-ANL": {
+            "GESTÃO DE NEGÓCIOS E EMPREENDEDORISMO": [{ diaSemana: 1, hora: "17:25" }],
+            "QUÍMICA": [{ diaSemana: 1, hora: "18:15" }],
+            "MATEMÁTICA": [{ diaSemana: 2, hora: "17:25" }],
+            "LÍNGUA PORTUGUESA E SUAS LITERATURAS": [{ diaSemana: 3, hora: "17:25" }],
+            "LINGUAGEM PARA DESENVOLVIMENTO WEB I": [{ diaSemana: 4, hora: "17:25" }],
+            "INTRODUÇÃO A REDES DE COMPUTADORES": [{ diaSemana: 4, hora: "18:15" }],
+            "INTRODUÇÃO À ALGORITIMOS": [{ diaSemana: 5, hora: "17:25" }],
+            "HISTÓRIA": [{ diaSemana: 5, hora: "18:15" }]
+        }
+    };
+
+    let userProfile = { nome: '', turmas: [], disciplinas: [] };
+    let feriadosNacionais = {};
+    window.dadosPastasMemoria = {}; 
+    window.editandoDocId = null;    
+    let isAppInitialized = false;
+
+    function createSafeDate(dateStr) { const [y, m, d] = dateStr.split('-'); return new Date(y, m - 1, d); }
+    function parseDateBR(str) { const [d, m, y] = str.split('/'); return new Date(y, m - 1, d); }
+    function showToast(msg, type='success') {
+        const c = document.getElementById('toast-container'); const t = document.createElement('div');
+        t.className = `toast ${type}`; t.innerHTML = msg; c.appendChild(t);
+        setTimeout(()=>t.classList.add('show'), 10); setTimeout(()=>{t.classList.remove('show'); setTimeout(()=>t.remove(),300);}, 3000);
+    }
+    
+    window.mudarAba = function(id) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        event.currentTarget.classList.add('active');
+    };
+    
+    const btnTheme = document.getElementById('btnTheme');
+    if (localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); }
+    btnTheme.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+    });
+
+    onAuthStateChanged(auth, (user) => {
+        document.getElementById('loading-screen').style.display = 'none';
+        if(navigator.onLine) document.getElementById('status-rede').innerHTML = "🟢 Conectado ao Servidor";
+        if (user) {
+            document.getElementById('auth-wrapper').style.display = 'none';
+            document.getElementById('app-container').style.display = 'block';
+            document.getElementById('status-user').innerHTML = `👤 ${user.email}`;
+            if(!isAppInitialized) { inicializarApp(); isAppInitialized = true; }
+        } else {
+            document.getElementById('auth-wrapper').style.display = 'flex';
+            document.getElementById('app-container').style.display = 'none';
+        }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault(); document.getElementById('auth-msg').innerText = "A autenticar...";
+        setPersistence(auth, browserLocalPersistence).then(() => signInWithEmailAndPassword(auth, document.getElementById('emailInput').value, document.getElementById('passInput').value)).catch(err => document.getElementById('auth-msg').innerText = "Erro no acesso.");
+    });
+    document.getElementById('btnLogout').addEventListener('click', () => { signOut(auth).then(() => { location.reload(); }); });
+
+    async function inicializarApp() {
+        carregarPerfil();
+        
+        if(!document.getElementById('dataInicio').value) {
+            const hoje = new Date(); document.getElementById('dataInicio').value = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+        }
+        
+        document.getElementById('btnAplicarFiltro').addEventListener('click', aplicarFiltrosHistorico);
+        document.getElementById('inputBusca').addEventListener('keyup', (e) => { if(e.key === 'Enter') aplicarFiltrosHistorico(); });
+        document.getElementById('btnGerarTudo').addEventListener('click', processarGeracao);
+        document.getElementById('btnImpFichas').addEventListener('click', () => imprimir('fichas'));
+        document.getElementById('btnImpProtocolo').addEventListener('click', () => imprimir('protocolo'));
+
+        carregarPastas(); 
+        
+        try { const res = await fetch(`https://brasilapi.com.br/api/feriados/v1/${new Date().getFullYear()}`); if (res.ok) { const dados = await res.json(); dados.forEach(f => feriadosNacionais[f.date] = f.name); } } catch (e) {}
+    }
+
+    // --- PERFIL E DISCIPLINAS ---
+    function carregarPerfil() {
+        let salvo = localStorage.getItem(`perfil_${auth.currentUser.uid}`);
+        if(salvo) { userProfile = JSON.parse(salvo); aplicarPerfilNaInterface(); atualizarComponentesDropdown(); } 
+        else { abrirModalPerfil(); }
+        
+        const tContainer = document.getElementById('perfilTurmasContainer'); tContainer.innerHTML = '';
+        Object.keys(disciplinasPorTurma).forEach(t => {
+            let checked = userProfile.turmas.includes(t) ? 'checked' : '';
+            tContainer.innerHTML += `<label><input type="checkbox" class="cb-perfil-turma" value="${t}" ${checked}> ${t}</label>`;
+        });
+        
+        const cBaseContainer = document.getElementById('perfilDiscBaseContainer'); cBaseContainer.innerHTML = '';
+        const cTecContainer = document.getElementById('perfilDiscTecContainer'); cTecContainer.innerHTML = '';
+        let todasDisc = new Set();
+        Object.values(disciplinasPorTurma).forEach(arr => arr.forEach(d => todasDisc.add(d)));
+        
+        Array.from(todasDisc).sort().forEach(d => {
+            let checked = userProfile.disciplinas.includes(d) ? 'checked' : '';
+            if (materiasTecnicas.includes(d)) { cTecContainer.innerHTML += `<label class="tec"><input type="checkbox" class="cb-perfil-disc" value="${d}" ${checked}> ${d}</label>`; } 
+            else { cBaseContainer.innerHTML += `<label class="base"><input type="checkbox" class="cb-perfil-disc" value="${d}" ${checked}> ${d}</label>`; }
+        });
+        document.getElementById('perfilNome').value = userProfile.nome || '';
+    }
+
+    window.abrirModalPerfil = function() { document.getElementById('modalPerfil').style.display = 'flex'; if(userProfile.nome === '') document.getElementById('btnCancelarPerfil').style.display = 'none'; }
+    window.fecharModalPerfil = function() { document.getElementById('modalPerfil').style.display = 'none'; }
+    window.salvarPerfilProfessor = function() {
+        const nome = document.getElementById('perfilNome').value;
+        const turmas = Array.from(document.querySelectorAll('.cb-perfil-turma:checked')).map(cb => cb.value);
+        const disciplinas = Array.from(document.querySelectorAll('.cb-perfil-disc:checked')).map(cb => cb.value);
+        if(!nome || turmas.length===0 || disciplinas.length===0) { showToast('⚠️ Preencha nome e selecione turma/disciplina.', 'warning'); return; }
+        userProfile = { nome, turmas, disciplinas }; localStorage.setItem(`perfil_${auth.currentUser.uid}`, JSON.stringify(userProfile));
+        showToast('👤 Perfil salvo!'); fecharModalPerfil(); aplicarPerfilNaInterface();
+    }
+    function aplicarPerfilNaInterface() {
+        const selectT = document.getElementById('turma'); selectT.innerHTML = '<option value="">Selecione sua Turma...</option>';
+        userProfile.turmas.forEach(t => selectT.innerHTML += `<option value="${t}">${t}</option>`);
+    }
+
+    window.toggleManualComp = function() {
+        const sel = document.getElementById('componente'); const man = document.getElementById('componenteManual');
+        if(sel.style.display !== 'none') { sel.style.display = 'none'; man.style.display = 'block'; man.focus(); } 
+        else { sel.style.display = 'block'; man.style.display = 'none'; man.value = ''; }
+    }
+
+    window.atualizarComponentesDropdown = function() {
+        const selectC = document.getElementById('componente'); const t = document.getElementById('turma').value;
+        selectC.innerHTML = '<option value="">Selecione a Disciplina...</option>';
+        if(t && disciplinasPorTurma[t]) {
+            disciplinasPorTurma[t].forEach(d => {
+                if(userProfile.disciplinas.includes(d) || userProfile.disciplinas.length === 0) {
+                    let mark = materiasTecnicas.includes(d) ? '⚙️' : '📘'; selectC.innerHTML += `<option value="${d}">${mark} ${d}</option>`;
+                }
+            });
+        }
+    }
+
+    // --- CALENDÁRIO INTELIGENTE E GRADE ANP ---
+    window.sugerirDataDevolucao = function() {
+        const dIniStr = document.getElementById('dataInicio').value; if(!dIniStr) return;
+        let d = createSafeDate(dIniStr); let diasUteis = 7; // Sugere 1 semana
+        while(diasUteis > 0) {
+            d.setDate(d.getDate() + 1);
+            let ds = d.getDay();
+            let dFmt = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            // Pula Final de semana e Feriados
+            if(ds !== 0 && ds !== 6 && !feriadosNacionais[dFmt]) { diasUteis--; }
+        }
+        document.getElementById('dataFim').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        showToast("🪄 Data de devolução sugerida (pulando feriados).", "info");
+        buscarGradeAutomatica();
+    }
+
+    window.buscarGradeAutomatica = function() {
+        const turma = document.getElementById('turma').value;
+        const compSelect = document.getElementById('componente');
+        const compManual = document.getElementById('componenteManual');
+        const comp = compSelect.style.display !== 'none' ? compSelect.value : compManual.value;
+        
+        const dIniStr = document.getElementById('dataInicio').value;
+        const dFimStr = document.getElementById('dataFim').value;
+        const aviso = document.getElementById('aviso-grade');
+        
+        document.querySelectorAll('.dia-semana').forEach(cb => cb.checked = false);
+        
+        if(turma && comp && gradePorTurma[turma] && gradePorTurma[turma][comp]) {
+            const aulas = gradePorTurma[turma][comp];
+            let diasMarcados = new Set(); let encontrouANP = false;
+            
+            aulas.forEach(a => {
+                // REGRA: SÓ CONTABILIZA HORÁRIOS ESTENDIDOS >= 17:25 ou >= 22:00
+                if(a.hora >= "17:25" || a.hora >= "22:00") {
+                    const cb = document.getElementById(`dia_${a.diaSemana}`);
+                    if(cb) { cb.checked = true; diasMarcados.add(a.diaSemana); encontrouANP = true; }
+                }
+            });
+            
+            if(encontrouANP && dIniStr && dFimStr) {
+                let dAtual = createSafeDate(dIniStr); let dFim = createSafeDate(dFimStr); let totalCarga = 0;
+                while(dAtual <= dFim) {
+                    let dFmt = `${dAtual.getFullYear()}-${String(dAtual.getMonth()+1).padStart(2,'0')}-${String(dAtual.getDate()).padStart(2,'0')}`;
+                    let ds = dAtual.getDay(); 
+                    if(diasMarcados.has(ds) && !feriadosNacionais[dFmt]) {
+                        totalCarga += aulas.filter(a => a.diaSemana === ds && (a.hora >= "17:25" || a.hora >= "22:00")).length;
+                    }
+                    dAtual.setDate(dAtual.getDate() + 1);
+                }
+                document.getElementById('qtdAulas').value = totalCarga;
+                aviso.innerHTML = `✅ ${totalCarga} aulas de ANP puras detectadas neste período (horários estendidos).`;
+                aviso.style.color = 'var(--secondary-color)';
+            } else if (!encontrouANP) {
+                aviso.innerHTML = "⚠️ Nenhuma aula estendida (>17h25) na matriz p/ esta disciplina. Preencha manual.";
+                aviso.style.color = 'var(--warning-color)';
+            }
+        } else {
+            aviso.innerHTML = "Não localizada na matriz estendida. Marque os dias manualmente.";
+            aviso.style.color = '#7f8fa6';
+        }
+    }
+
+    // --- PDF ENXUTO ---
+    function gerarParDocumentoHTML(dados, dataRetirada, dataDevolucao, metodologiaStr) {
+        let tempoCalculado = `${dados.qtdAulas * 50} min`;
+        const blocoAssinatura = dados.tipoAssinatura === 'digital' 
+            ? `<div class="assinaturas"><div class="ass-digital"><b>✅ ASSINADO DIGITALMENTE POR:</b>${userProfile.nome}<br><span>Autenticado via Sistema Web</span></div><div class="ass-digital"><b>✅ VISTO ELETRÔNICO:</b>Coordenação</div></div>`
+            : `<div class="assinaturas"><div class="ass-manual"><br>Assinatura do Professor</div><div class="ass-manual"><br>Visto da Coordenação</div></div>`;
+
+        let fichaHTML = `<div class="apenas-ficha ficha-oficial">
+            <div class="ficha-cabecalho"><div style="width:70px"><img src="secretaria.jpg" onerror="this.style.display='none'"></div><div class="titulo-box"><h4>SECRETARIA DA EDUCAÇÃO DO TOCANTINS</h4><h5>EE ALMEIDA SARDINHA</h5><h3>ACOMPANHAMENTO DE AULAS NÃO PRESENCIAIS</h3></div><div style="width:70px"><img src="sardinha.jpg" onerror="this.style.display='none'"></div></div>
+            <table class="tabela-ficha">
+                <tr><td colspan="2"><b>Professor(a):</b> ${userProfile.nome}</td><td colspan="2"><b>C. Curricular:</b> ${dados.componente}</td></tr>
+                <tr><td colspan="2"><b>Turma:</b> ${dados.turma}</td><td><b>C.H. Total (Período):</b> ${dados.qtdAulas} a/a</td><td><b>Tempo Estimado:</b> ${tempoCalculado}</td></tr>
+                <tr><td colspan="2" style="background: #f8f9fa;"><b>Data de Retirada (Início):</b> ${dataRetirada}</td><td colspan="2" style="background: #f8f9fa;"><b>Data de Devolução:</b> ${dataDevolucao}</td></tr>
+                <tr><td colspan="2"><b>Campo de Atuação:</b> ${dados.campo}</td><td colspan="2"><b>Cód. Habilidade:</b> ${dados.habilidade}</td></tr>
+                <tr><td colspan="4"><b>Objeto do Conhecimento:</b> ${dados.objeto}</td></tr>
+                <tr><td colspan="4" style="background: #f8f9fa;"><b>Temática da Aula:</b> ${dados.tematica}</td></tr>
+                <tr><td colspan="4"><b>Desenvolvimento:</b><div style="margin-top: 5px; min-height: 40px; white-space: pre-wrap; font-size:11px;">${dados.desenvolvimento}</div></td></tr>
+                <tr><td colspan="2"><b>Metodologia:</b> ${metodologiaStr}</td><td colspan="2"><b>Retorno/Avaliação:</b> ${dados.retorno}</td></tr>
+            </table>${blocoAssinatura}</div>`;
+
+        let linhasAlunos = '';
+        for(let a = 1; a <= dados.qtdAlunos; a++) {
+            linhasAlunos += `<tr><td style="width: 15%;">${dados.componente}</td><td style="width: 10%; font-size:10px;">${metodologiaStr}</td><td class="assinatura-linha" style="width: 28%;"><small>Data: ${dataRetirada}</small><br><b>${a}.</b> _______________________</td><td class="assinatura-linha" style="width: 28%;"><small>Entrega: ${dataDevolucao}</small><br><b>${a}.</b> _______________________</td><td style="width: 7%; font-size: 10px;">${dados.qtdAulas} h/a</td><td style="width: 12%;">${dados.turma}</td></tr>`;
+        }
+
+        let protocoloHTML = `<div class="apenas-protocolo protocolo-wrapper">
+            <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:10px; font-weight:bold;"><div>SEC. EDUCAÇÃO - TOCANTINS</div><div>EE ALMEIDA SARDINHA</div></div>
+            <div style="text-align:center; font-size:14px; font-weight:bold; text-decoration:underline; margin-bottom:15px;">PROTOCOLO DE ENTREGA/RECEBIMENTO - ANP (BLOCO ÚNICO)</div>
+            <table class="protocolo-table"><thead><tr><th>C. CURRICULAR</th><th>METODOLOGIA</th><th>ENTREGA (Retirada)</th><th>RECEBIMENTO (Devolução)</th><th>C.H.</th><th>TURMA</th></tr></thead><tbody>${linhasAlunos}</tbody></table>
+        </div>`;
+
+        return `<div class="conjunto-documento">${fichaHTML}${protocoloHTML}</div>`;
+    }
+
+    async function processarGeracao() {
+        const dIniStr = document.getElementById('dataInicio').value; const dFimStr = document.getElementById('dataFim').value;
+        const selC = document.getElementById('componente'); const manC = document.getElementById('componenteManual');
+        const compFinal = selC.style.display !== 'none' ? selC.value : manC.value;
+        
+        if(!dIniStr || !dFimStr) { showToast("⚠️ Insira as datas.", "error"); return; }
+        if(!document.getElementById('turma').value || !compFinal) { showToast("⚠️ Turma e Componente são obrigatórios.", "error"); return; }
+
+        let met = [];
+        if(document.getElementById('envioVideoaula').checked) met.push("Videoaula");
+        if(document.getElementById('envioImpressa').checked) met.push("Impressa");
+        if(document.getElementById('envioWhatsapp').checked) met.push("WhatsApp");
+        if(document.getElementById('envioOutro').value) met.push(document.getElementById('envioOutro').value);
+        let metStr = met.length > 0 ? met.join(", ") : "_______";
+
+        const dadosCompletos = {
+            componente: compFinal, turma: document.getElementById('turma').value,
+            campo: document.getElementById('campo').value, habilidade: document.getElementById('habilidade').value,
+            objeto: document.getElementById('objeto').value, tematica: document.getElementById('tematica').value,
+            desenvolvimento: document.getElementById('desenvolvimento').value, retorno: document.getElementById('retorno').value,
+            qtdAlunos: document.getElementById('qtdAlunos').value, qtdAulas: document.getElementById('qtdAulas').value,
+            tipoAssinatura: document.getElementById('tipoAssinatura').value,
+            dataInicioOrig: dIniStr, dataFimOrig: dFimStr, envios: { video: document.getElementById('envioVideoaula').checked, impressa: document.getElementById('envioImpressa').checked, wpp: document.getElementById('envioWhatsapp').checked, outro: document.getElementById('envioOutro').value }
+        };
+
+        const dRetirada = createSafeDate(dIniStr).toLocaleDateString('pt-BR');
+        const dDevolucao = createSafeDate(dFimStr).toLocaleDateString('pt-BR');
+        
+        const c = document.getElementById('documentos-gerados'); c.innerHTML = '';
+        c.innerHTML = gerarParDocumentoHTML(dadosCompletos, dRetirada, dDevolucao, metStr);
+        document.getElementById('resultado-container').style.display = 'block';
+        setTimeout(() => document.getElementById('resultado-container').scrollIntoView({ behavior: 'smooth' }), 150);
+
+        const payloadDB = { ...dadosCompletos, uid: auth.currentUser.uid, timestamp: new Date(), statusBusca: `${compFinal} ${dadosCompletos.turma} ${dadosCompletos.tematica}`.toLowerCase() };
+        try {
+            if(window.editandoDocId) { await updateDoc(doc(db, "pastas_protocolos", window.editandoDocId), payloadDB); showToast("✅ ANP Atualizada!", "success"); cancelarEdicao(); } 
+            else { await addDoc(collection(db, "pastas_protocolos"), payloadDB); showToast("✅ ANP Gerada e Salva!", "success"); }
+            carregarPastas();
+        } catch(e) { showToast("Erro no Servidor", "error"); }
+    }
+
+    // --- HISTÓRICO, UPLOADS E DASHBOARD ---
+    window.carregarPastas = async function() {
+        const listaDiv = document.getElementById('lista-pastas'); listaDiv.innerHTML = '<p>Sincronizando histórico...</p>';
+        try {
+            const q = query(collection(db, "pastas_protocolos"), where("uid", "==", auth.currentUser.uid), orderBy("timestamp", "desc"));
+            let snap = navigator.onLine ? await getDocs(q) : await getDocsFromCache(q).catch(() => getDocs(q));
+            
+            window.dadosPastasMemoria = {}; 
+            let stats = { alunos: 0, concluidas: 0, pendentes: 0 };
+            let mesesMap = {};
+            
+            if(snap.empty) { listaDiv.innerHTML = '<p>Nenhum registo encontrado.</p>'; return; }
+
+            const filterTurma = document.getElementById('filterTurma'); let turmasSet = new Set();
+            
+            snap.forEach((docSnap) => {
+                const pasta = docSnap.data(); window.dadosPastasMemoria[docSnap.id] = pasta;
+                if(pasta.turma) turmasSet.add(pasta.turma);
+                stats.alunos += parseInt(pasta.qtdAlunos || 0);
+                if(pasta.fotoUrl && pasta.fotoEvidenciaUrl) stats.concluidas++; else stats.pendentes++;
+                
+                // Agrupamento Mensal para Gráfico
+                let dStr = pasta.dataInicioOrig ? createSafeDate(pasta.dataInicioOrig) : pasta.timestamp.toDate();
+                let mesAno = dStr.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
+                mesesMap[mesAno] = (mesesMap[mesAno] || 0) + 1;
+            });
+            
+            filterTurma.innerHTML = '<option value="">🏫 Todas as Turmas</option>';
+            Array.from(turmasSet).sort().forEach(t => filterTurma.innerHTML += `<option value="${t}">${t}</option>`);
+
+            document.getElementById('dash-alunos').innerText = stats.alunos;
+            document.getElementById('dash-pendentes').innerText = stats.pendentes;
+            document.getElementById('dash-concluidas').innerText = stats.concluidas;
+            
+            // Desenhar Gráfico Mensal
+            const chartDiv = document.getElementById('chartMensal'); chartDiv.innerHTML = '';
+            let maxVal = Math.max(...Object.values(mesesMap), 1);
+            Object.entries(mesesMap).reverse().forEach(([m, v]) => {
+                let hPct = (v / maxVal) * 100;
+                chartDiv.innerHTML += `<div class="bar-wrapper"><div class="bar" style="height: ${hPct}%;"><span>${v}</span></div><div class="bar-label">${m}</div></div>`;
+            });
+
+            aplicarFiltrosHistorico();
+
+        } catch(e) { listaDiv.innerHTML = '<p>Falha ao carregar os dados.</p>'; }
+    };
+
+    window.aplicarFiltrosHistorico = function() {
+        const listaDiv = document.getElementById('lista-pastas'); listaDiv.innerHTML = '';
+        const fTurma = document.getElementById('filterTurma').value; const fStatus = document.getElementById('filterStatus').value; const fTexto = document.getElementById('inputBusca').value.toLowerCase();
+        let count = 0;
+        
+        Object.entries(window.dadosPastasMemoria).forEach(([docId, p]) => {
+            if(fTexto && !p.statusBusca?.includes(fTexto)) return;
+            if(fTurma && p.turma !== fTurma) return;
+            const isConcluido = p.fotoUrl && p.fotoEvidenciaUrl;
+            if(fStatus === 'pendente' && isConcluido) return; if(fStatus === 'concluido' && !isConcluido) return;
+            count++;
+            
+            let dtRet = p.dataInicioOrig ? createSafeDate(p.dataInicioOrig).toLocaleDateString('pt-BR') : '';
+            let dtDev = p.dataFimOrig ? createSafeDate(p.dataFimOrig).toLocaleDateString('pt-BR') : '';
+            const bStatus = p.fotoUrl ? `<span class="badge badge-success">✅ Protocolo OK</span>` : `<span class="badge badge-warning">⏳ Falta Protocolo</span>`;
+            const bEvid = p.fotoEvidenciaUrl ? `<span class="badge badge-success">✅ Evidência OK</span>` : `<span class="badge badge-warning">⏳ Falta Evidência</span>`;
+            
+            const card = document.createElement('div'); card.className = 'pasta-card'; card.style.borderLeftColor = isConcluido ? "var(--secondary-color)" : "var(--warning-color)";
+            card.innerHTML = `
+                <div class="pasta-header"><div><span class="pasta-titulo">📘 ${p.componente}</span><br><span style="font-size:13px; color:#7f8fa6;">Turma ${p.turma} | Retirada: ${dtRet}</span></div><div class="pasta-acoes">${bStatus} ${bEvid}<button class="btn-acao view" onclick="regerarVisualizacao('${docId}')">👁️ Reimprimir PDF</button><button class="btn-acao" onclick="editarPasta('${docId}')">✏️ Editar</button><button class="btn-acao delete" onclick="excluirPasta('${docId}')">🗑️ Apagar</button></div></div>
+                <div class="pasta-detalhes"><b>📝 Temática:</b> ${p.tematica || '---'}<br><b>⏳ Entrega Prevista:</b> ${dtDev} | <b>👥 Qtd. Alunos:</b> ${p.qtdAlunos}</div>
+                <div class="upload-grid" style="margin-top: 15px;">
+                    ${p.fotoUrl ? `<button class="btn-upload" onclick="window.open('${p.fotoUrl}')" style="background:var(--secondary-color);">📷 Ver Protocolo Assinado</button>` : `<div class="upload-wrapper"><button class="btn-upload">📸 Anexar Protocolo</button><input type="file" accept="image/*" onchange="uploadArq('${docId}', this.files[0], 'fotoUrl')"></div>`}
+                    ${p.fotoEvidenciaUrl ? `<button class="btn-upload tec" onclick="window.open('${p.fotoEvidenciaUrl}')" style="background:var(--secondary-color);">📷 Ver Evidência (Aluno)</button>` : `<div class="upload-wrapper"><button class="btn-upload tec">📸 Anexar Evidência</button><input type="file" accept="image/*" onchange="uploadArq('${docId}', this.files[0], 'fotoEvidenciaUrl')"></div>`}
+                </div><div id="prog-${docId}" style="text-align:center; font-size:12px; font-weight:bold; color:var(--info-color); margin-top:5px;"></div>
+            `;
+            listaDiv.appendChild(card);
+        });
+        if(count === 0) listaDiv.innerHTML = '<p>Nenhuma ANP encontrada.</p>';
+    }
+
+    // --- UPLOAD DE FOTOS NO FIREBASE ---
+    window.uploadArq = async function(docId, file, campoStr) {
+        if(!navigator.onLine) { showToast("⚠️ Internet necessária para uploads.", "warning"); return; }
+        if(!file) return; const pt = document.getElementById(`prog-${docId}`); pt.innerText = "Enviando arquivo...";
+        try {
+            const path = campoStr === 'fotoUrl' ? `protocolos/${auth.currentUser.uid}/${docId}_${file.name}` : `evidencias/${auth.currentUser.uid}/${docId}_${file.name}`;
+            const uploadTask = uploadBytesResumable(ref(storage, path), file);
+            uploadTask.on('state_changed', 
+                (snap) => { pt.innerText = `Enviando... ${Math.round((snap.bytesTransferred / snap.totalBytes) * 100)}%`; }, 
+                (err) => { showToast("Falha no anexo.", "error"); pt.innerText = ""; }, 
+                async () => { 
+                    let updateData = {}; updateData[campoStr] = await getDownloadURL(uploadTask.snapshot.ref);
+                    await updateDoc(doc(db, "pastas_protocolos", docId), updateData); 
+                    showToast("📷 Arquivo salvo no servidor!"); carregarPastas(); 
+                }
+            );
+        } catch (e) {}
+    };
+
+    // --- REIMPRESSÃO E EDIÇÃO ---
+    window.regerarVisualizacao = function(docId) {
+        const p = window.dadosPastasMemoria[docId]; if(!p) return;
+        let met = []; if(p.envios?.video) met.push("Videoaula"); if(p.envios?.impressa) met.push("Impressa"); if(p.envios?.wpp) met.push("WhatsApp"); if(p.envios?.outro) met.push(p.envios.outro);
+        let dRet = p.dataInicioOrig ? createSafeDate(p.dataInicioOrig).toLocaleDateString('pt-BR') : ''; let dDev = p.dataFimOrig ? createSafeDate(p.dataFimOrig).toLocaleDateString('pt-BR') : '';
+        const c = document.getElementById('documentos-gerados'); c.innerHTML = gerarParDocumentoHTML(p, dRet, dDev, (met.length > 0 ? met.join(", ") : "_______"));
+        document.getElementById('resultado-container').style.display = 'block'; document.querySelectorAll('.tabs-nav button')[1].click(); setTimeout(() => document.getElementById('resultado-container').scrollIntoView({ behavior: 'smooth' }), 150);
+    }
+
+    window.excluirPasta = async function(docId) { if(confirm("⚠️ Apagar esta ANP?")) { try { await deleteDoc(doc(db, "pastas_protocolos", docId)); showToast("🗑️ Apagado!", "success"); carregarPastas(); } catch(e) {} } }
+    
+    window.editarPasta = function(docId) {
+        const p = window.dadosPastasMemoria[docId]; if(!p) return;
+        ['qtdAlunos','qtdAulas','campo','habilidade','objeto','tematica','desenvolvimento','retorno'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = p[id] || ''; });
+        if(p.turma) { document.getElementById('turma').value = p.turma; document.getElementById('turma').dispatchEvent(new Event('change')); }
+        
+        let selectC = document.getElementById('componente'); let manualC = document.getElementById('componenteManual');
+        let optionExists = Array.from(selectC.options).some(opt => opt.text.includes(p.componente) || opt.value === p.componente);
+        if(optionExists) { selectC.value = p.componente; selectC.style.display = 'block'; manualC.style.display = 'none'; } 
+        else { selectC.style.display = 'none'; manualC.style.display = 'block'; manualC.value = p.componente; }
+
+        if(p.dataInicioOrig) document.getElementById('dataInicio').value = p.dataInicioOrig;
+        if(p.dataFimOrig) document.getElementById('dataFim').value = p.dataFimOrig;
+        
+        window.editandoDocId = docId; document.getElementById('aviso-edicao').style.display = 'flex'; document.getElementById('btnGerarTudo').innerHTML = '🔄 Substituir ANP'; 
+        document.querySelectorAll('.tabs-nav button')[1].click(); window.scrollTo(0,0);
+    }
+    
+    window.cancelarEdicao = function() { window.editandoDocId = null; document.getElementById('aviso-edicao').style.display = 'none'; document.getElementById('btnGerarTudo').innerHTML = '🚀 Gerar ANP Enxuta'; document.getElementById('aulaForm').reset(); showToast("Edição cancelada.", "info"); }
+    window.imprimir = function(tipo) { document.body.classList.remove('print-fichas', 'print-protocolo'); document.body.classList.add(tipo === 'fichas' ? 'print-fichas' : 'print-protocolo'); setTimeout(() => window.print(), 500); }
+</script>
+
+</body>
+</html>

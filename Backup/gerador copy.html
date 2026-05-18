@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano de Aula PRO - Almeida Sardinha</title>
+    <style>
+        /* Variáveis Globais */
+        :root {
+            --primary-color: #0f172a;
+            --secondary-color: #3b82f6;
+            --accent-color: #2563eb;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #f8fafc;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body.dark-mode {
+            --primary-color: #93c5fd;
+            --secondary-color: #3b82f6;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --input-bg: #0f172a;
+        }
+
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 0; transition: background 0.3s; padding-bottom: 80px; }
+        
+        .header-top { background: var(--primary-color); color: #fff; padding: 15px 20px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100;}
+        .header-top h1 { margin: 0; font-size: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        
+        .container { max-width: 950px; margin: 30px auto; padding: 0 20px; }
+        
+        .card { background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid var(--border-color); margin-bottom: 25px; transition: 0.3s; }
+        .card-title { font-size: 1.25rem; color: var(--secondary-color); border-bottom: 2px solid var(--border-color); padding-bottom: 12px; margin-top: 0; margin-bottom: 25px; display: flex; align-items: center; gap: 8px;}
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-width { grid-column: span 2; }
+        .form-group { margin-bottom: 18px; }
+        
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: var(--text-main); }
+        
+        input[type="text"], input[type="date"], textarea, select {
+            width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 14px; background-color: var(--input-bg); color: var(--text-main); transition: 0.2s;
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); background: var(--card-bg); }
+        textarea { resize: vertical; min-height: 90px; }
+
+        .suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .chip { background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; transition: 0.2s; font-weight: 500; }
+        .chip:hover { background: #bae6fd; color: #0369a1; }
+        body.dark-mode .chip { background: #0c4a6e; color: #7dd3fc; border-color: #075985; }
+
+        .checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; background: var(--bg-color); padding: 18px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .checkbox-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px;}
+        .checkbox-item input { width: 18px; height: 18px; accent-color: var(--accent-color); }
+
+        .dynamic-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; background: var(--bg-color); padding: 12px; border: 1px dashed var(--border-color); border-radius: 8px; }
+        .dynamic-row input[type="text"] { flex-grow: 1; }
+        
+        .btn { background-color: var(--secondary-color); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+        .btn:hover { background-color: var(--accent-color); transform: translateY(-1px); }
+        .btn-outline { background-color: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-outline:hover { background-color: var(--border-color); }
+        .btn-danger { background-color: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; padding: 10px; }
+        .btn-danger:hover { background-color: var(--danger); color: white; }
+        
+        .action-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card-bg); border-top: 1px solid var(--border-color); padding: 15px 20px; display: flex; justify-content: center; gap: 15px; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); z-index: 100; box-sizing: border-box;}
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(3px); }
+        .modal-content { background: var(--card-bg); padding: 30px; border-radius: 12px; width: 90%; max-width: 600px; border: 1px solid var(--border-color); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .plan-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border-color); background: var(--bg-color); margin-bottom: 8px; border-radius: 8px; }
+        .plan-info strong { display: block; color: var(--text-main); font-size: 15px;}
+        .plan-info span { font-size: 12px; color: var(--text-muted); }
+
+        /* Preview A4 */
+        #resultado-wrapper { display: none; background: #cbd5e1; padding: 40px 20px; min-height: 100vh; }
+        body.dark-mode #resultado-wrapper { background: #0f172a; }
+        
+        .documento-oficial {
+            font-family: 'Times New Roman', Times, serif; color: #000; line-height: 1.3; font-size: 11pt; 
+            background: #fff; padding: 2.5cm; border-radius: 2px;
+            max-width: 21cm; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            box-sizing: border-box; min-height: 29.7cm;
+        }
+        .doc-header { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+        .doc-logo { width: 65px; height: auto; }
+        .doc-header-text { font-size: 9pt; text-transform: uppercase; }
+        .doc-header-text strong { font-size: 10pt; }
+        .doc-header-text span { font-size: 7.5pt; display: block; margin-top: 3px; color: #333; }
+        .doc-meta { margin-bottom: 15px; }
+        .doc-meta p { margin: 3px 0; }
+        .table-plano { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .table-plano th, .table-plano td { border: 1px solid #000; padding: 6px 8px; text-align: left; vertical-align: top; }
+        .table-plano .bg-gray { background-color: #e2e8f0; font-weight: bold; }
+        .table-plano .center { text-align: center; }
+        .lista-competencias { margin: 0; padding-left: 0; list-style-type: none; }
+        .lista-numerada { margin: 8px 0 0 25px; padding: 0; }
+        .assinaturas { display: flex; justify-content: space-around; margin-top: 40px; text-align: center; page-break-inside: avoid; }
+        .assinatura-linha { border-top: 1px solid #000; width: 250px; padding-top: 5px; font-size: 10pt;}
+
+        /* Impressão */
+        @media print {
+            @page { size: A4; margin: 1.2cm; }
+            body { background: #fff; padding: 0; color: #000; }
+            * { -webkit-print-color-adjust: exact !important; color-adjust: exact !important; }
+            .no-print, #form-wrapper, .header-top, .action-bar { display: none !important; }
+            #resultado-wrapper { display: block; background: #fff; padding: 0; }
+            .documento-oficial { padding: 0; box-shadow: none; max-width: 100%; min-height: auto; }
+            .table-plano tr { page-break-inside: avoid; } 
+            .table-plano .bg-gray { background-color: #e2e8f0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-top no-print">
+    <h1><span style="font-size: 28px;">🏫</span> Gerador de Plano de Aula - Almeida Sardinha</h1>
+</div>
+
+<div class="container" id="form-wrapper">
+    
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 20px;">
+        <button class="btn btn-outline" onclick="limparFormulario()">✨ Novo / Limpar Tudo</button>
+        <button class="btn btn-outline" onclick="abrirModalCarregar()">📂 Meus Rascunhos</button>
+        <button class="btn btn-outline" onclick="toggleTheme()" id="btn-theme">🌙 Tema Escuro</button>
+    </div>
+
+    <datalist id="lista-disciplinas">
+        <option value="ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES"></option>
+        <option value="INTRODUÇÃO A REDES DE COMPUTADORES"></option>
+        <option value="LINGUAGEM PARA DESENVOLVIMENTO WEB I"></option>
+        <option value="INTRODUÇÃO À ALGORITIMOS"></option>
+    </datalist>
+
+    <datalist id="lista-periodos">
+        <option value="1º Bimestre de 2026"></option>
+        <option value="2º Bimestre de 2026"></option>
+        <option value="3º Bimestre de 2026"></option>
+        <option value="4º Bimestre de 2026"></option>
+    </datalist>
+
+    <div class="card">
+        <h2 class="card-title">📚 1. Identificação da Turma</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Professor(a)</label>
+                <input type="text" id="professor" placeholder="Nome completo do docente">
+            </div>
+            <div class="form-group">
+                <label>Turma</label>
+                <input type="text" id="turma" placeholder="Ex: 14.01/EMI.VESP-ANL">
+            </div>
+            <div class="form-group">
+                <label>Componente Curricular</label>
+                <input type="text" id="componente" list="lista-disciplinas" placeholder="Ex: Informática Básica">
+            </div>
+            <div class="form-group">
+                <label>Período</label>
+                <input type="text" id="periodo" list="lista-periodos" placeholder="Ex: 1º Bimestre de 2026">
+            </div>
+            <div class="form-group full-width">
+                <label>Periodicidade</label>
+                <select id="periodicidade">
+                    <option value="Semanal">Semanal</option>
+                    <option value="Quinzenal">Quinzenal</option>
+                    <option value="Mensal">Mensal</option>
+                    <option value="Bimestral" selected>Bimestral</option>
+                    <option value="Trimestral">Trimestral</option>
+                    <option value="Semestral">Semestral</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">🎯 2. Base Curricular e Objetivos</h2>
+        <div class="form-group">
+            <label>Competências Gerais (BNCC)</label>
+            <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="1.Conhecimento"> 1. Conhecimento</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="2.Pensamento Científico, Crítico e Criativo"> 2. Pensamento Científico</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="3.Repertório Cultural"> 3. Repertório Cultural</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="4.Comunicação"> 4. Comunicação</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="5.Cultura Digital"> 5. Cultura Digital</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="6.Trabalho e Projeto de Vida"> 6. Projeto de Vida</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="7.Argumentação"> 7. Argumentação</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="8.Autoconhecimento e Autocuidado"> 8. Autoconhecimento</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="9.Empatia e Cooperação"> 9. Empatia</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="10.Responsabilidade e Cidadania"> 10. Responsabilidade</label>
+            </div>
+        </div>
+        <div class="form-group"><label>Competências Específicas</label><textarea id="comp_especificas"></textarea></div>
+        <div class="form-group"><label>Unidade Temática / Campos de Atuação</label><textarea id="unidade_tematica"></textarea></div>
+        <div class="form-group"><label>Habilidades</label><textarea id="habilidades"></textarea></div>
+        <div class="form-group"><label>Objetos de Conhecimento</label><textarea id="objetos_conhecimento"></textarea></div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">⚙️ 3. Metodologias e Aulas</h2>
+        <div class="form-group">
+            <label>Metodologia Geral Descritiva</label>
+            <textarea id="metodologia_geral" placeholder="Descreva os métodos gerais..."></textarea>
+            <div class="suggestions">
+                <span class="chip" onclick="addText('metodologia_geral', 'Aula expositiva dialogada;')">+ Expositiva Dialogada</span>
+                <span class="chip" onclick="addText('metodologia_geral', 'Resolução de exercícios no quadro;')">+ Resolução de Exercícios</span>
+                <span class="chip" onclick="addText('metodologia_geral', 'Atividade prática no laboratório;')">+ Prática de Laboratório</span>
+                <span class="chip" onclick="addText('metodologia_geral', 'Trabalho em grupo;')">+ Trabalho em Grupo</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Cronograma Específico (Passo a Passo)</label>
+            <div id="aulas-container"></div>
+            <button class="btn btn-outline" onclick="adicionarAula()">➕ Adicionar Atividade/Data</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">📝 4. Recursos e Avaliação</h2>
+        <div class="form-group">
+            <label>Recursos Didáticos</label>
+            <textarea id="recursos"></textarea>
+            <div class="suggestions">
+                <span class="chip" onclick="addText('recursos', 'Quadro branco e pincel marcador; ')">+ Quadro/Pincel</span>
+                <span class="chip" onclick="addText('recursos', 'Projetor Multimídia (Datashow); ')">+ Projetor</span>
+                <span class="chip" onclick="addText('recursos', 'Computadores do laboratório; ')">+ Computadores</span>
+                <span class="chip" onclick="addText('recursos', 'Material impresso; ')">+ Material Impresso</span>
+                <span class="chip" onclick="addText('recursos', 'Peças de computador desativadas; ')">+ Sucata Didática</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Avaliação Geral</label>
+            <textarea id="avaliacao_geral"></textarea>
+            <div class="suggestions">
+                <span class="chip" onclick="addText('avaliacao_geral', 'Avaliação Formativa (Participação e assiduidade); ')">+ Formativa</span>
+                <span class="chip" onclick="addText('avaliacao_geral', 'Avaliação Somativa (Prova escrita objetiva e discursiva); ')">+ Somativa Escrita</span>
+                <span class="chip" onclick="addText('avaliacao_geral', 'Avaliação prática no laboratório; ')">+ Prática Lab</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Instrumentos de Avaliação Específicos</label>
+            <div id="avaliacoes-container"></div>
+            <button class="btn btn-outline" onclick="adicionarAvaliacao()">➕ Adicionar Prova/Trabalho</button>
+        </div>
+        <div class="form-group"><label>Referências</label><textarea id="referencias"></textarea></div>
+        <div class="form-group"><label>Observações</label><textarea id="observacoes"></textarea></div>
+    </div>
+
+</div>
+
+<div class="action-bar no-print" id="action-bar">
+    <button class="btn" style="background: var(--warning); color: #000;" onclick="salvarPlano()">💾 Salvar Rascunho</button>
+    <button class="btn" style="background: var(--success);" onclick="gerarPlano()">📄 Gerar Plano Final</button>
+</div>
+
+<div id="resultado-wrapper">
+    <div style="text-align: center; margin-bottom: 20px; gap: 10px; display: flex; justify-content: center;" class="no-print">
+        <button class="btn btn-outline" style="background:#fff;" onclick="voltar()">⬅ Voltar para Edição</button>
+        <button class="btn" style="background-color: var(--primary-color);" onclick="window.print()">🖨️ Imprimir / Gerar PDF</button>
+        <button class="btn" style="background-color: #2563eb;" onclick="exportarWord()">📄 Exportar para Word</button>
+    </div>
+    
+    <div id="conteudo-gerado" class="documento-oficial"></div>
+</div>
+
+<div class="modal-overlay" id="modal-carregar">
+    <div class="modal-content">
+        <h2 style="margin-top:0; color:var(--text-main);">📂 Meus Planos Salvos</h2>
+        <div id="lista-planos-salvos" style="max-height: 350px; overflow-y: auto; margin-bottom: 20px;"></div>
+        <div style="text-align: right;"><button class="btn btn-outline" onclick="fecharModalCarregar()">Cancelar</button></div>
+    </div>
+</div>
+
+<script>
+    // Carrega o nome do professor ao abrir a página
+    document.addEventListener("DOMContentLoaded", function() {
+        const profSalvo = localStorage.getItem('sardinha_prof_padrao');
+        if (profSalvo) {
+            document.getElementById('professor').value = profSalvo;
+        }
+    });
+
+    // Função dos Botões Azuis (Chips)
+    function addText(elementId, text) {
+        const el = document.getElementById(elementId);
+        if (el.value.length > 0 && !el.value.endsWith(' ')) {
+            el.value += ' ';
+        }
+        el.value += text;
+        el.focus();
+    }
+
+    // Função de Limpar
+    function limparFormulario() {
+        if(confirm("Tem certeza que deseja limpar todo o formulário para criar um novo plano?")) {
+            document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
+            document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+            document.getElementById('aulas-container').innerHTML = '';
+            document.getElementById('avaliacoes-container').innerHTML = '';
+            
+            adicionarAula(); 
+            adicionarAvaliacao();
+            
+            const profSalvo = localStorage.getItem('sardinha_prof_padrao');
+            if (profSalvo) {
+                document.getElementById('professor').value = profSalvo;
+            }
+            window.scrollTo(0,0);
+        }
+    }
+
+    // Alternar Tema Escuro
+    function toggleTheme() { 
+        document.body.classList.toggle('dark-mode'); 
+        const isDark = document.body.classList.contains('dark-mode');
+        document.getElementById('btn-theme').innerHTML = isDark ? '☀️ Tema Claro' : '🌙 Tema Escuro';
+    }
+
+    // Adicionar Aula Dinâmica
+    function adicionarAula(dataVal = '', descVal = '', isAnp = false) {
+        const id = Date.now() + Math.random().toString().substr(2, 5);
+        const div = document.createElement('div'); 
+        div.className = 'dynamic-row'; 
+        div.id = 'aula-' + id;
+        
+        let anpChecked = isAnp ? 'checked' : '';
+        
+        div.innerHTML = `
+            <input type="date" class="item-data" style="width: 130px;" value="${dataVal}">
+            <input type="text" class="item-desc" placeholder="Descreva a atividade" value="${descVal}">
+            <label class="checkbox-item">
+                <input type="checkbox" class="item-anp" ${anpChecked}> ANP
+            </label>
+            <button class="btn btn-danger" onclick="document.getElementById('aula-${id}').remove()">X</button>
+        `;
+        document.getElementById('aulas-container').appendChild(div);
+    }
+
+    // Adicionar Avaliação Dinâmica
+    function adicionarAvaliacao(descVal = '', valPts = '') {
+        const id = Date.now() + Math.random().toString().substr(2, 5);
+        const div = document.createElement('div'); 
+        div.className = 'dynamic-row'; 
+        div.id = 'aval-' + id;
+        
+        div.innerHTML = `
+            <input type="text" class="item-desc" placeholder="Ex: Prova Objetiva" style="flex-grow:1;" value="${descVal}">
+            <input type="text" class="item-valor" placeholder="Valor (Pts)" style="width: 100px;" value="${valPts}">
+            <button class="btn btn-danger" onclick="document.getElementById('aval-${id}').remove()">X</button>
+        `;
+        document.getElementById('avaliacoes-container').appendChild(div);
+    }
+
+    // Inicializa com uma linha vazia
+    adicionarAula(); 
+    adicionarAvaliacao();
+
+    // Funções de Salvar (Rascunho)
+    function salvarPlano() {
+        const prof = document.getElementById('professor').value;
+        if(prof) {
+            localStorage.setItem('sardinha_prof_padrao', prof);
+        }
+
+        const nomePlano = prompt("Digite um nome para salvar este rascunho:");
+        if (!nomePlano) return;
+
+        const compGerais = Array.from(document.querySelectorAll('input[name="comp_geral"]')).map(cb => cb.checked);
+        
+        const aulas = Array.from(document.querySelectorAll('#aulas-container .dynamic-row')).map(row => ({
+            data: row.querySelector('.item-data').value, 
+            desc: row.querySelector('.item-desc').value, 
+            anp: row.querySelector('.item-anp').checked
+        }));
+        
+        const avaliacoes = Array.from(document.querySelectorAll('#avaliacoes-container .dynamic-row')).map(row => ({
+            desc: row.querySelector('.item-desc').value, 
+            valor: row.querySelector('.item-valor').value
+        }));
+
+        const planoDados = {
+            id: Date.now(), 
+            nome: nomePlano, 
+            dataSalvo: new Date().toLocaleDateString('pt-BR'),
+            campos: {
+                professor: prof, 
+                turma: document.getElementById('turma').value, 
+                componente: document.getElementById('componente').value,
+                periodo: document.getElementById('periodo').value, 
+                periodicidade: document.getElementById('periodicidade').value,
+                comp_especificas: document.getElementById('comp_especificas').value, 
+                unidade_tematica: document.getElementById('unidade_tematica').value,
+                habilidades: document.getElementById('habilidades').value, 
+                objetos_conhecimento: document.getElementById('objetos_conhecimento').value,
+                metodologia_geral: document.getElementById('metodologia_geral').value, 
+                recursos: document.getElementById('recursos').value,
+                avaliacao_geral: document.getElementById('avaliacao_geral').value, 
+                referencias: document.getElementById('referencias').value, 
+                observacoes: document.getElementById('observacoes').value
+            }, 
+            compGerais: compGerais, 
+            aulas: aulas, 
+            avaliacoes: avaliacoes
+        };
+
+        let planos = JSON.parse(localStorage.getItem('planosSardinhaPRO') || '[]');
+        planos.push(planoDados); 
+        localStorage.setItem('planosSardinhaPRO', JSON.stringify(planos));
+        alert("Rascunho salvo!");
+    }
+
+    // Modal de Carregar Planos
+    function abrirModalCarregar() {
+        const lista = document.getElementById('lista-planos-salvos');
+        const planos = JSON.parse(localStorage.getItem('planosSardinhaPRO') || '[]');
+        
+        if (planos.length === 0) {
+            lista.innerHTML = '<p style="text-align:center; color:var(--text-muted);">Nenhum plano salvo.</p>';
+        } else {
+            lista.innerHTML = planos.reverse().map(plano => `
+                <div class="plan-item">
+                    <div class="plan-info">
+                        <strong>${plano.nome}</strong>
+                        <span>Salvo em: ${plano.dataSalvo}</span>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn btn-outline" style="padding: 5px 10px;" onclick="carregarPlano(${plano.id})">Abrir</button>
+                        <button class="btn btn-danger" style="padding: 5px 10px;" onclick="excluirPlano(${plano.id})">X</button>
+                    </div>
+                </div>`).join('');
+        }
+        document.getElementById('modal-carregar').style.display = 'flex';
+    }
+
+    function fecharModalCarregar() { 
+        document.getElementById('modal-carregar').style.display = 'none'; 
+    }
+
+    function carregarPlano(id) {
+        const plano = JSON.parse(localStorage.getItem('planosSardinhaPRO') || '[]').find(p => p.id === id);
+        if(!plano) return;
+        
+        for (const [key, value] of Object.entries(plano.campos)) {
+            if(document.getElementById(key)) document.getElementById(key).value = value;
+        }
+        
+        document.querySelectorAll('input[name="comp_geral"]').forEach((cb, index) => {
+            cb.checked = plano.compGerais[index];
+        });
+        
+        document.getElementById('aulas-container').innerHTML = '';
+        if(plano.aulas.length > 0) {
+            plano.aulas.forEach(a => adicionarAula(a.data, a.desc, a.anp));
+        } else { 
+            adicionarAula(); 
+        }
+        
+        document.getElementById('avaliacoes-container').innerHTML = '';
+        if(plano.avaliacoes.length > 0) {
+            plano.avaliacoes.forEach(a => adicionarAvaliacao(a.desc, a.valor));
+        } else { 
+            adicionarAvaliacao(); 
+        }
+        
+        fecharModalCarregar();
+    }
+
+    function excluirPlano(id) {
+        if(!confirm("Apagar rascunho?")) return;
+        let planos = JSON.parse(localStorage.getItem('planosSardinhaPRO') || '[]');
+        localStorage.setItem('planosSardinhaPRO', JSON.stringify(planos.filter(p => p.id !== id)));
+        abrirModalCarregar();
+    }
+
+    // Helper de Texto
+    function formatText(text) { 
+        return text ? text.replace(/\n/g, '<br>') : ''; 
+    }
+
+    // Gerador de Documento
+    function gerarPlano() {
+        const prof = document.getElementById('professor').value;
+        if(prof) localStorage.setItem('sardinha_prof_padrao', prof);
+
+        const turma = document.getElementById('turma').value || "-";
+        const comp = document.getElementById('componente').value || "-";
+        const peri = document.getElementById('periodicidade').value;
+        const periodo = document.getElementById('periodo').value || "-";
+
+        let compGerais = []; 
+        document.querySelectorAll('input[name="comp_geral"]:checked').forEach(cb => {
+            compGerais.push(`<li>- ${cb.value}</li>`);
+        });
+        const htmlCompGerais = compGerais.length > 0 ? `<ul class="lista-competencias">${compGerais.join('')}</ul>` : '&nbsp;';
+
+        let aulasHTML = ""; 
+        document.querySelectorAll('#aulas-container .dynamic-row').forEach(linha => {
+            const data = linha.querySelector('.item-data').value; 
+            const desc = linha.querySelector('.item-desc').value; 
+            const isAnp = linha.querySelector('.item-anp').checked;
+            
+            if (desc.trim() !== "" || data !== "") {
+                const formatData = data ? data.split('-').reverse().join('/') : "__/__/____";
+                const tagAnp = isAnp ? " <strong>[ANP]</strong>" : "";
+                aulasHTML += `<li><strong>Data: ${formatData}</strong>${tagAnp} - ${desc}</li>`;
+            }
+        });
+        
+        let formatMetodologia = formatText(document.getElementById('metodologia_geral').value);
+        const htmlMetodologia = formatMetodologia + (aulasHTML ? `<ol class="lista-numerada">${aulasHTML}</ol>` : '');
+
+        let avalHTML = ""; 
+        document.querySelectorAll('#avaliacoes-container .dynamic-row').forEach(linha => {
+            const desc = linha.querySelector('.item-desc').value; 
+            const valor = linha.querySelector('.item-valor').value;
+            if (desc.trim() !== "") {
+                const strValor = valor ? ` <em>(Valor: ${valor})</em>` : "";
+                avalHTML += `<li>${desc}${strValor}</li>`;
+            }
+        });
+        
+        let formatAvaliacao = formatText(document.getElementById('avaliacao_geral').value);
+        const htmlAvaliacao = formatAvaliacao + (avalHTML ? `<ol class="lista-numerada">${avalHTML}</ol>` : '');
+
+        const logoURL = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Bras%C3%A3o_do_Tocantins.svg/150px-Bras%C3%A3o_do_Tocantins.svg.png";
+
+        let htmlSaida = `
+            <div class="doc-header">
+                <img src="${logoURL}" class="doc-logo" alt="Brasão do Tocantins">
+                <div class="doc-header-text">
+                    <strong>ESTADO DO TOCANTINS</strong><br>
+                    GOVERNO DO ESTADO DO TOCANTINS<br>
+                    SECRETARIA DA EDUCAÇÃO<br>
+                    <strong>ESCOLA ESTADUAL ALMEIDA SARDINHA - INEP: 17028809</strong><br>
+                    <span>RUA GERALDO DOS REIS VERAS, S/N, SETOR CENTRAL, CEP: 77.720-000 - ITACAJÁ - TO<br>FONE: (63) 34391222 E-MAIL: ALMEIDASARDINHA@UE.SEDUC.TO.GOV.BR<br>AUTORIZAÇÃO DE FUNCIONAMENTO. RESOLUÇÃO CEE/TO Nº 103, 27 JULHO 2021 EJA</span>
+                </div>
+            </div>
+            
+            <div class="doc-meta">
+                <p><strong>Turma:</strong> ${turma}</p>
+                <p><strong>Componente:</strong> ${comp}</p>
+                <p><strong>Periodicidade:</strong> ${peri}</p>
+                <p><strong>Período:</strong> ${periodo}</p>
+                <p><strong>Professor(a):</strong> ${prof || '-'}</p>
+            </div>
+            
+            <table class="table-plano">
+                <tbody>
+                    <tr><td class="bg-gray center" style="text-decoration: underline; font-size: 13pt;"><strong>PLANO DE AULA</strong></td></tr>
+                    <tr><td class="bg-gray">Competências Gerais</td></tr>
+                    <tr><td>${htmlCompGerais}</td></tr>
+                    <tr><td class="bg-gray">Competências Específicas</td></tr>
+                    <tr><td>${formatText(document.getElementById('comp_especificas').value) || '&nbsp;'}</td></tr>
+                    <tr><td class="bg-gray">Unidade Temática/Campos de Atuação</td></tr>
+                    <tr><td>${formatText(document.getElementById('unidade_tematica').value) || '&nbsp;'}</td></tr>
+                    <tr><td class="bg-gray">Habilidades</td></tr>
+                    <tr><td>${formatText(document.getElementById('habilidades').value) || '&nbsp;'}</td></tr>
+                    <tr><td class="bg-gray">Objetos de Conhecimento</td></tr>
+                    <tr><td>${formatText(document.getElementById('objetos_conhecimento').value) || '&nbsp;'}</td></tr>
+                    <tr><td class="bg-gray" style="text-decoration: underline;">Metodologias</td></tr>
+                    <tr><td>${htmlMetodologia || '&nbsp;'}</td></tr>
+                    <tr><td class="bg-gray">Recursos Didáticos</td></tr>
+                    <tr><td>${formatText(document.getElementById('recursos').value) || '&nbsp;'}</td></tr>
+                    <tr><td class="bg-gray" style="text-decoration: underline;">Avaliação</td></tr>
+                    <tr><td>${htmlAvaliacao || '&nbsp;'}</td></tr>
+                    <tr><td class="bg-gray">Referências</td></tr>
+                    <tr><td>${formatText(document.getElementById('referencias').value) || '&nbsp;'}</td></tr>
+                    <tr><td class="bg-gray">Observações</td></tr>
+                    <tr><td>${formatText(document.getElementById('observacoes').value) || '&nbsp;'}</td></tr>
+                </tbody>
+            </table>
+            
+            <div class="assinaturas">
+                <div><div class="assinatura-linha">Professor(a)</div></div>
+                <div><div class="assinatura-linha">Coordenador(a) / Supervisor(a)</div></div>
+            </div>
+        `;
+
+        document.getElementById('conteudo-gerado').innerHTML = htmlSaida;
+        document.getElementById('form-wrapper').style.display = 'none'; 
+        document.getElementById('action-bar').style.display = 'none';
+        document.body.style.paddingBottom = '0'; 
+        document.getElementById('resultado-wrapper').style.display = 'block'; 
+        window.scrollTo(0,0);
+    }
+
+    function voltar() { 
+        document.getElementById('form-wrapper').style.display = 'block'; 
+        document.getElementById('action-bar').style.display = 'flex';
+        document.body.style.paddingBottom = '80px'; 
+        document.getElementById('resultado-wrapper').style.display = 'none'; 
+    }
+
+    // Exportar para Word 
+    function exportarWord() {
+        const cabecalho = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Plano de Aula</title></head><body>";
+        const rodape = "</body></html>";
+        const htmlFonte = cabecalho + document.getElementById("conteudo-gerado").innerHTML + rodape;
+        
+        // Uso de unicode seguro para BOM
+        const blob = new Blob(['\uFEFF', htmlFonte], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        
+        link.href = url;
+        link.download = 'Plano_de_Aula_Sardinha.doc';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal do Professor - E.E. Almeida Sardinha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+   <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+   <link rel="stylesheet" href="./Assets/CSS/index.css">
+</head>
+<body class="text-slate-200 flex flex-col relative">
+
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-blue-700/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob"></div>
+        <div class="absolute top-[20%] right-[-10%] w-[35rem] h-[35rem] bg-purple-700/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-[-20%] left-[20%] w-[45rem] h-[45rem] bg-cyan-700/10 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-4000"></div>
+    </div>
+
+    <header class="glass-panel sticky top-0 z-40 border-b-0 slide-down">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-4 group cursor-pointer">
+                <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-[0_0_15px_rgba(59,130,246,0.5)] overflow-hidden border border-blue-400 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
+                    <img src="/favicon_io/android-chrome-192x192.png" alt="Logo" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/192?text=AS'">
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-extrabold tracking-tight text-white leading-tight">E.E. Almeida Sardinha</span>
+                    <span class="text-xs text-blue-400 font-bold tracking-widest uppercase bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-400">Portal do Professor</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div class="text-right hidden sm:block border-l border-slate-700 pl-6 fade-in-up delay-200">
+                    <div id="userDisplay" class="text-sm font-bold text-white capitalize">Visitante</div>
+                    <button id="btnLogoutTop" class="text-xs text-red-400 hover:text-red-300 font-medium hidden transition-colors mt-0.5 active:scale-95"><i class="fas fa-sign-out-alt"></i> Sair da Conta</button>
+                    <div id="current-date" class="text-xs text-blue-300/70 font-medium mt-0.5">Carregando data...</div>
+                </div>
+
+                <button id="btnLoginTop" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-2.5 px-6 rounded-xl transition-all shadow-[0_0_15px_rgba(59,130,246,0.4)] hover:shadow-[0_0_25px_rgba(59,130,246,0.7)] hover:-translate-y-1 active:scale-95 fade-in-up delay-200 flex items-center gap-2">
+                    <i class="fas fa-user-circle"></i> Acessar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col items-center justify-center px-4 py-16 relative z-10">
+        
+        <div class="text-center max-w-3xl mb-16 fade-in-up">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold uppercase tracking-widest mb-8 backdrop-blur-sm shadow-[0_0_20px_rgba(59,130,246,0.15)] animate-slow-pulse">
+                <i class="fas fa-rocket"></i> Ambiente de Gestão Educacional
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-6 leading-tight text-white drop-shadow-lg">
+                Gestão Inteligente para <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-emerald-400 animate-gradient">Professores e Escolas</span>
+            </h1>
+            <p class="text-slate-400 text-lg mb-10 max-w-2xl mx-auto leading-relaxed">Centralize seu planejamento, gerencie avaliações e acompanhe o desempenho da sua turma em um ecossistema unificado, fluido e seguro.</p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full">
+                <a href="/SEG_Prof/EduReserva.html" class="inline-flex items-center justify-center gap-3 bg-white text-slate-900 hover:bg-slate-100 font-extrabold py-4 px-8 rounded-2xl transition-all shadow-[0_10px_40px_rgba(255,255,255,0.2)] hover:shadow-[0_15px_50px_rgba(255,255,255,0.3)] hover:-translate-y-1.5 active:scale-95 text-lg group w-full sm:w-auto">
+                    <i class="fas fa-calendar-alt text-blue-600 group-hover:rotate-12 transition-transform duration-300"></i> Fazer Reserva
+                </a>
+                
+                
+            </div>
+        </div>
+
+        <div class="w-full max-w-6xl mb-16 fade-in-up delay-100 glass-panel rounded-3xl p-8 border border-slate-700/50">
+            <div class="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
+                <h3 class="text-xl font-bold text-white flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center text-blue-400 border border-blue-500/20 shadow-inner">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    Agendamentos (Hoje e Amanhã)
+                </h3>
+                <div class="flex gap-3">
+                    <button id="btnPrev" class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-blue-600 text-slate-300 hover:text-white border border-slate-600 hover:border-blue-500 flex items-center justify-center transition-all shadow-md active:scale-90 group">
+                        <i class="fas fa-chevron-left text-sm group-hover:-translate-x-1 transition-transform"></i>
+                    </button>
+                    <button id="btnNext" class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-blue-600 text-slate-300 hover:text-white border border-slate-600 hover:border-blue-500 flex items-center justify-center transition-all shadow-md active:scale-90 group">
+                        <i class="fas fa-chevron-right text-sm group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-hidden mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent) px-2">
+                <div id="carouselTrack" class="flex gap-6 transition-transform duration-500 ease-out cursor-grab active:cursor-grabbing no-scrollbar overflow-x-auto snap-x snap-mandatory pb-4">
+                    <div class="text-slate-400 text-sm py-12 w-full text-center flex items-center justify-center gap-3 bg-slate-800/30 rounded-2xl border border-slate-700/30 border-dashed">
+                        <i class="fas fa-circle-notch fa-spin text-blue-500 text-2xl"></i> 
+                        <span class="animate-pulse">Sincronizando com o servidor...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl w-full">
+            
+            <a href="/SEG_Prof/gerador_provas.html" class="module-card glass-panel rounded-3xl p-8 group fade-in-up delay-100 flex flex-col h-full cursor-pointer">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg transition-transform duration-300">
+                        <i class="fas fa-file-signature text-2xl text-white"></i>
+                    </div>
+                    <span class="bg-blue-500/10 text-blue-400 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border border-blue-500/20 animate-slow-pulse">Ativo</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-3 text-white group-hover:text-blue-400 transition-colors">Construtor de Avaliações</h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-8 flex-grow">Gere provas, atividades estruturadas e gabaritos OMR automaticamente com um banco de questões na nuvem.</p>
+                <div class="flex items-center text-blue-400 font-bold group-hover:translate-x-3 transition-transform text-sm bg-blue-500/5 px-4 py-2 rounded-xl border border-transparent group-hover:border-blue-500/20 w-max">
+                    Acessar Módulo <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            <a href="/SEG_Prof/planos_aula.html" class="module-card glass-panel rounded-3xl p-8 group fade-in-up delay-200 flex flex-col h-full cursor-pointer">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg transition-transform duration-300">
+                        <i class="fas fa-chalkboard-teacher text-2xl text-white"></i>
+                    </div>
+                    <span class="bg-cyan-500/10 text-cyan-400 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border border-cyan-500/20 animate-slow-pulse">Ativo</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-3 text-white group-hover:text-cyan-400 transition-colors">Planos de Aulas</h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-8 flex-grow">Crie planos detalhados de forma inteligente, com acesso a um banco de atividades diversificadas.</p>
+                <div class="flex items-center text-cyan-400 font-bold group-hover:translate-x-3 transition-transform text-sm bg-cyan-500/5 px-4 py-2 rounded-xl border border-transparent group-hover:border-cyan-500/20 w-max">
+                    Acessar Módulo <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            <a href="/SEG_Prof/gerador_pai.html" class="module-card glass-panel rounded-3xl p-8 group fade-in-up delay-200 flex flex-col h-full cursor-pointer">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-purple-600 flex items-center justify-center shadow-lg transition-transform duration-300">
+                        <i class="fas fa-user-graduate text-2xl text-white"></i>
+                    </div>
+                    <span class="bg-fuchsia-500/10 text-fuchsia-400 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border border-fuchsia-500/20 animate-slow-pulse">Novo</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-3 text-white group-hover:text-fuchsia-400 transition-colors">Gerador de PAI</h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-8 flex-grow">Elabore Planos Pedagógicos de Atendimento Individualizado com autopreenchimento da matriz curricular.</p>
+                <div class="flex items-center text-fuchsia-400 font-bold group-hover:translate-x-3 transition-transform text-sm bg-fuchsia-500/5 px-4 py-2 rounded-xl border border-transparent group-hover:border-fuchsia-500/20 w-max">
+                    Acessar Módulo <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            <a href="/SEG_Prof/gerador_pei.html" class="module-card glass-panel rounded-3xl p-8 group fade-in-up delay-200 flex flex-col h-full cursor-pointer">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-lg transition-transform duration-300">
+                        <i class="fas fa-brain text-2xl text-white"></i>
+                    </div>
+                    <span class="bg-rose-500/10 text-rose-400 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border border-rose-500/20 animate-slow-pulse">Novo</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-3 text-white group-hover:text-rose-400 transition-colors">Gerador de PEI</h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-8 flex-grow">Elabore o Plano Educacional Individualizado focado nas necessidades específicas e no desenvolvimento inclusivo do aluno.</p>
+                <div class="flex items-center text-rose-400 font-bold group-hover:translate-x-3 transition-transform text-sm bg-rose-500/5 px-4 py-2 rounded-xl border border-transparent group-hover:border-rose-500/20 w-max">
+                    Acessar Módulo <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            <a href="/SEG_Prof/anp.html" class="module-card glass-panel rounded-3xl p-8 group fade-in-up delay-300 flex flex-col h-full cursor-pointer">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg transition-transform duration-300">
+                        <i class="fas fa-tasks text-2xl text-white"></i>
+                    </div>
+                    <span class="bg-purple-500/10 text-purple-400 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border border-purple-500/20 animate-slow-pulse">Novo</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-3 text-white group-hover:text-purple-400 transition-colors">Criador de ANP</h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-8 flex-grow">Gere relatórios de Atividades Não Presenciais de forma ágil, centralizando todas as entregas.</p>
+                <div class="flex items-center text-purple-400 font-bold group-hover:translate-x-3 transition-transform text-sm bg-purple-500/5 px-4 py-2 rounded-xl border border-transparent group-hover:border-purple-500/20 w-max">
+                    Acessar Módulo <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            <a href="/SEG_Prof/pauta_planejamento.html" class="module-card glass-panel rounded-3xl p-8 group fade-in-up delay-300 flex flex-col h-full cursor-pointer">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg transition-transform duration-300">
+                        <i class="fas fa-users-cog text-2xl text-white"></i>
+                    </div>
+                    <span class="bg-amber-500/10 text-amber-400 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border border-amber-500/20 animate-slow-pulse">Novo</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-3 text-white group-hover:text-amber-400 transition-colors">Pauta & Planejamento</h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-8 flex-grow">Documente encontros pedagógicos coletivos, registre metas e acompanhe as estratégias de ensino.</p>
+                <div class="flex items-center text-amber-400 font-bold group-hover:translate-x-3 transition-transform text-sm bg-amber-500/5 px-4 py-2 rounded-xl border border-transparent group-hover:border-amber-500/20 w-max">
+                    Acessar Módulo <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            <a href="/SEG_Prof/relatórios.html" class="module-card glass-panel rounded-3xl p-8 group fade-in-up delay-400 flex flex-col h-full cursor-pointer">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg transition-transform duration-300">
+                        <i class="fas fa-chart-pie text-2xl text-white"></i>
+                    </div>
+                    <span class="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border border-emerald-500/20 animate-slow-pulse">Ativo</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-3 text-white group-hover:text-emerald-400 transition-colors">Gerador de Relatórios</h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-8 flex-grow">Analise o desempenho da turma, emita boletins estatísticos e tome decisões baseadas em dados.</p>
+                <div class="flex items-center text-emerald-400 font-bold group-hover:translate-x-3 transition-transform text-sm bg-emerald-500/5 px-4 py-2 rounded-xl border border-transparent group-hover:border-emerald-500/20 w-max">
+                    Acessar Módulo <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            
+            <div class="glass-panel rounded-3xl p-8 fade-in-up delay-500 flex flex-col h-full border border-slate-700 border-dashed bg-slate-800/20">
+                <div class="flex justify-between items-start mb-6">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center shadow-inner border border-slate-700">
+                        <i class="fas fa-life-ring text-2xl text-slate-400"></i>
+                    </div>
+                </div>
+                <h2 class="text-2xl font-bold mb-3 text-slate-300">Precisa de Ajuda?</h2>
+                <p class="text-slate-500 text-sm leading-relaxed mb-8 flex-grow">Acesse nossos tutoriais rápidos ou entre em contato com a equipe de suporte pedagógico.</p>
+                <a href="mailto:michaeldouglascruzalves@gmail.com" class="flex items-center text-slate-400 hover:text-white font-bold transition-colors text-sm w-max">
+                    Falar com Suporte <i class="fas fa-envelope ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="glass-panel border-t border-slate-800/50 text-center py-12 mt-auto relative z-10 fade-in-up delay-500">
+        <div class="max-w-4xl mx-auto px-6 flex flex-col items-center gap-5">
+            <div class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center border border-slate-700 mb-2">
+                <i class="fas fa-school text-blue-500"></i>
+            </div>
+            <h4 class="text-white font-bold text-lg tracking-widest uppercase">Escola Estadual Almeida Sardinha</h4>
+            
+            <p class="text-sm text-slate-400">
+                Rua B, S/Nº, Centro - Itacajá - TO - CEP: 77.720-000
+            </p>
+
+            <div class="mt-6 flex flex-col items-center gap-3">
+                <span class="text-xs text-slate-500 font-semibold uppercase tracking-widest">Desenvolvido por</span>
+                <a href="https://github.com/MichaelDouglasCA" target="_blank" class="flex items-center gap-3 px-6 py-2.5 bg-gradient-to-r from-slate-800 to-slate-900 rounded-full border border-slate-700 hover:border-blue-500 hover:shadow-[0_0_15px_rgba(59,130,246,0.3)] transition-all group active:scale-95">
+                    <i class="fab fa-github text-xl text-slate-400 group-hover:text-white transition-colors"></i>
+                    <span class="text-sm font-bold text-slate-300 group-hover:text-white transition-colors">Michael Douglas</span>
+                </a>
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-slate-800/70 w-full text-slate-500 text-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+                <span>Sistema EdTech Pro &copy; <span id="year"></span></span>
+                <div class="flex gap-6">
+                    <a href="https://almeidasardinha.netlify.app" target="_blank" class="hover:text-blue-400 transition-colors">Site Oficial</a>
+                    <a href="mailto:michaeldouglascruzalves@gmail.com" class="hover:text-blue-400 transition-colors">Suporte</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="authModal" class="fixed inset-0 z-50 hidden flex-items-center justify-center bg-black/60 backdrop-blur-md opacity-0 transition-all duration-300">
+        <div class="bg-slate-900/95 border border-slate-700/80 p-8 rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.5)] w-full max-w-md relative m-4 transform scale-95 opacity-0 transition-all duration-300 translate-y-4" id="authModalContent">
+            
+            <button id="closeModalBtn" class="absolute top-5 right-5 text-slate-400 hover:text-white hover:bg-slate-800 hover:rotate-90 transition-all w-8 h-8 flex items-center justify-center rounded-full active:scale-90">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="text-center mb-6 mt-2">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500/20 to-indigo-600/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-500/30 shadow-[0_0_20px_rgba(59,130,246,0.15)]">
+                    <i class="fas fa-user-shield text-2xl text-blue-400"></i>
+                </div>
+                <h2 id="modalTitle" class="text-2xl font-extrabold text-white">Acesso Restrito</h2>
+                <p id="modalSubtitle" class="text-sm text-slate-400 mt-1">Faça login para gerenciar o portal</p>
+            </div>
+
+            <div class="flex bg-slate-800/80 p-1 rounded-xl mb-6 border border-slate-700/50">
+                <button type="button" id="tabLogin" class="flex-1 py-2.5 text-sm font-bold rounded-lg bg-blue-600 text-white shadow transition-all">Entrar</button>
+                <button type="button" id="tabRegister" class="flex-1 py-2.5 text-sm font-bold rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-700/50 transition-all">Criar Conta</button>
+            </div>
+
+            <form id="authForm" class="space-y-4">
+                
+                <div id="nameFieldContainer" class="height-0-hidden">
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5 ml-1 uppercase tracking-wider">Nome Completo</label>
+                    <div class="relative mb-2">
+                        <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                        <input type="text" id="nameInput" class="w-full bg-slate-800/50 border border-slate-700 text-white rounded-xl pl-11 pr-4 py-3 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder-slate-600" placeholder="Seu nome">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1.5 ml-1 uppercase tracking-wider">E-mail Institucional</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                        <input type="email" id="emailInput" class="w-full bg-slate-800/50 border border-slate-700 text-white rounded-xl pl-11 pr-4 py-3 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder-slate-600" placeholder="professor@escola.com" required>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between items-center mb-1.5 ml-1">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider">Senha</label>
+                        <button type="button" id="btnRecuperar" class="text-xs text-blue-400 hover:text-blue-300 hover:underline transition-colors font-medium">Esqueceu a senha?</button>
+                    </div>
+                    <div class="relative">
+                        <i class="fas fa-key absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                        <input type="password" id="passwordInput" class="w-full bg-slate-800/50 border border-slate-700 text-white rounded-xl pl-11 pr-4 py-3 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder-slate-600" placeholder="••••••••" required minlength="6">
+                    </div>
+                </div>
+
+                <div id="authMessage" class="hidden text-sm text-center py-2.5 px-4 rounded-xl font-medium border animate-pulse"></div>
+
+                <button type="submit" id="btnSubmitAuth" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl transition-all shadow-[0_0_15px_rgba(59,130,246,0.3)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] flex justify-center items-center gap-2 mt-2 active:scale-95">
+                    <i class="fas fa-sign-in-alt"></i> Entrar no Sistema
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="./Assets/Scripts/index.js"></script>
+</body>
+</html>

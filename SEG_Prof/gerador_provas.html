@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdTech Pro - Construtor Mestre </title>
+   <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+ <link rel="stylesheet" href="./CSS/gerador_provas.css">
+</head>
+<body>
+
+<div id="loginOverlay" class="fixed inset-0 bg-slate-900 z-[9999] flex flex-col items-center justify-center text-white backdrop-blur-sm" style="display: flex;">
+    <div class="bg-slate-800 p-8 rounded-3xl shadow-2xl text-center max-w-md w-full mx-4 border border-slate-700">
+        <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg border border-white/10">
+            <i class="fas fa-layer-group text-white text-4xl"></i>
+        </div>
+        <h1 class="text-3xl font-black mb-2 text-white">EdTech Pro</h1>
+        <p class="text-slate-400 mb-6 text-sm">Entre ou crie uma conta para salvar e gerenciar suas provas na nuvem.</p>
+        <div id="loginFormContainer" class="flex flex-col gap-3">
+            <input type="email" id="emailInput" placeholder="Seu e-mail" class="w-full p-4 bg-slate-900 border border-slate-700 text-white rounded-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+            <input type="password" id="passwordInput" placeholder="Sua senha (mínimo 6 caracteres)" class="w-full p-4 bg-slate-900 border border-slate-700 text-white rounded-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+            <button onclick="window.loginComEmail()" class="w-full py-4 mt-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black transition shadow-lg flex items-center justify-center gap-2">
+                <i class="fas fa-sign-in-alt"></i> Entrar
+            </button>
+            <div class="relative flex py-2 items-center">
+                <div class="flex-grow border-t border-slate-600"></div>
+                <span class="flex-shrink-0 mx-4 text-slate-500 text-xs font-bold uppercase">Ou</span>
+                <div class="flex-grow border-t border-slate-600"></div>
+            </div>
+            <button onclick="window.registrarComEmail()" class="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold transition">
+                Criar Nova Conta
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="app-container">
+    <aside class="sidebar" id="mainSidebar">
+        <div class="sidebar-header">
+            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg border border-white/10">
+                <i class="fas fa-layer-group text-white text-3xl"></i>
+            </div>
+            <div class="tracking-wide text-xl font-black">EdTech Pro</div>
+            <div class="text-xs text-blue-400 font-bold mt-1 uppercase tracking-wider">Construtor IA</div>
+        </div>
+
+        <div id="userProfileInfo" class="mx-4 mb-4 mt-4 p-3 bg-slate-800 rounded-xl border border-slate-700 flex items-center justify-between hidden shadow-inner">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <img id="userAvatar" src="" class="w-10 h-10 rounded-full border border-slate-600">
+                <div class="flex flex-col overflow-hidden">
+                    <span id="userName" class="text-sm font-bold text-white truncate">Professor</span>
+                    <span id="userEmail" class="text-[10px] text-slate-400 truncate">email</span>
+                </div>
+            </div>
+            <button onclick="window.logout()" class="text-slate-400 hover:text-red-400 p-2 transition" title="Sair do Sistema"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+
+        <div class="px-4 border-b border-white/5 pb-4">
+            <button onclick="window.limparProva()" class="w-full py-3.5 bg-gray-800 hover:bg-gray-700 text-white rounded-xl font-bold text-sm transition shadow-md border border-gray-600 flex items-center justify-center gap-2 group mb-3">
+                <i class="fas fa-file-medical text-blue-400 group-hover:scale-110 transition"></i> Nova Prova (Limpar)
+            </button>
+            <button onclick="window.abrirModalConfig()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-sm transition shadow-md flex items-center justify-center gap-2 group">
+                <i class="fas fa-sliders-h group-hover:rotate-90 transition"></i> Configurar Prova & Perfil
+            </button>
+        </div>
+
+        <div class="nav-group mt-2">Documento</div>
+        <div class="flex flex-col gap-2 px-4 mb-2">
+            <select id="tipoDocumentoSelect" class="p-3 bg-gray-800 text-white border border-gray-700 rounded-xl text-sm outline-none w-full focus:border-blue-500 font-bold" onchange="window.mudarTipoDocumento(this.value)">
+                <option value="prova">Avaliação Oficial</option>
+                <option value="atividade_avaliativa">Atividade Avaliativa</option>
+                <option value="fixacao">Atividade de Fixação</option>
+                <option value="anp">Atividade de ANP (Remota)</option>
+            </select>
+        </div>
+        
+        <div class="nav-group mt-2">Geração com Inteligência Artificial</div>
+        <div class="nav-item bg-indigo-600/20 border border-indigo-500/30 hover:bg-indigo-600/40 text-indigo-100" onclick="window.abrirModalPromptsIA()">
+            <i class="fas fa-robot w-6 text-center text-indigo-400"></i> Gerador de Prompts (IA)
+        </div>
+        <div class="nav-item bg-blue-600/20 border border-blue-500/30 hover:bg-blue-600/40 text-blue-100" onclick="window.abrirModalSmartPaste()">
+            <i class="fas fa-paste w-6 text-center text-blue-400"></i> Colagem Mágica em Lote
+        </div>
+        
+        <div class="nav-group mt-4">Meu Arquivo (Provas)</div>
+        <div class="nav-item" onclick="window.salvarProvaCompleta()"><i class="fas fa-save w-6 text-center text-emerald-400"></i> Salvar Prova Atual</div>
+        <div class="nav-item" onclick="window.abrirModalProvasSalvas()"><i class="fas fa-folder-open w-6 text-center text-yellow-400"></i> Minhas Provas Salvas</div>
+        <div class="nav-item" onclick="window.abrirModalGabaritosSalvos()"><i class="fas fa-key w-6 text-center text-teal-400"></i> Meus Gabaritos Oficiais</div>
+        
+        <div class="nav-group mt-4">Folhas de Resposta & Formatação</div>
+        <div class="nav-item" onclick="window.embaralharQuestoes()"><i class="fas fa-random w-6 text-center text-rose-400"></i> Embaralhar a Prova Inteira</div>
+        <div class="nav-item" onclick="window.ordenarPorTipo()"><i class="fas fa-sort-amount-down w-6 text-center text-cyan-400"></i> Agrupar por Tipo</div>
+        <div class="nav-item" onclick="window.gerarCartaoRespostaAluno()"><i class="fas fa-border-all w-6 text-center text-indigo-400"></i> Cartão Resposta (Aluno)</div>
+        <div class="nav-item" onclick="window.gerarGabaritoProfessorUnico()"><i class="fas fa-file-signature w-6 text-center text-orange-400"></i> Tabela de Gabarito (Professor)</div>
+        <div class="nav-item" onclick="window.distribuirPontos()"><i class="fas fa-star w-6 text-center text-yellow-400"></i> Distribuir Pontos</div>
+        <div class="nav-item" onclick="window.toggleMostrarPesos()" id="btn-pesos"><i class="fas fa-balance-scale w-6 text-center text-blue-400"></i> Mostrar Pesos na Prova</div>
+        <div class="nav-item" onclick="window.toggleColumns()" id="btn-cols"><i class="fas fa-align-justify w-6 text-center text-slate-400"></i> 1 Coluna (Normal)</div>
+        <div class="nav-item" onclick="window.toggleTeacherMode()" id="btn-teacher"><i class="fas fa-eye w-6 text-center text-emerald-400"></i> Mostrar Respostas</div>
+
+        <div class="mt-6 mx-4 mb-8">
+            <button class="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl font-black text-sm shadow-[0_10px_20px_rgba(147,51,234,0.3)] transition transform hover:-translate-y-1 flex justify-center items-center gap-2" onclick="window.iniciarGeracaoEmLote()">
+                <i class="fas fa-magic text-lg"></i> GERAR LOTE DE PROVAS
+            </button>
+        </div>
+    </aside>
+
+    <main class="workspace">
+        <div class="quick-add-bar hide-on-print">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-2">Inserir:</span>
+            <button class="quick-btn highlight" onclick="window.abrirModalSmartPaste()"><i class="fas fa-paste text-blue-500"></i> Colagem Mágica</button>
+            <div class="w-px h-6 bg-slate-200 mx-1"></div>
+            <button class="quick-btn" onclick="window.addQuestion('multipla')"><i class="fas fa-list-ul text-blue-500"></i> Objetiva</button>
+            <button class="quick-btn" onclick="window.addQuestion('vf')"><i class="fas fa-check-double text-emerald-500"></i> V/F</button>
+            <button class="quick-btn" onclick="window.addQuestion('associacao')"><i class="fas fa-list-ol text-orange-500"></i> Associação</button>
+            <button class="quick-btn" onclick="window.addQuestion('ordenacao')"><i class="fas fa-sort-numeric-down text-pink-500"></i> Ordenar</button>
+            <button class="quick-btn" onclick="window.addQuestion('aberta')"><i class="fas fa-pen-line text-purple-500"></i> Discursiva</button>
+            <div class="w-px h-6 bg-slate-200 mx-1"></div>
+            <button class="quick-btn" onclick="window.addTextoLivre()"><i class="fas fa-align-left text-slate-500"></i> Texto</button>
+            <button class="quick-btn" onclick="window.addPageBreak()"><i class="fas fa-cut text-red-400"></i> Quebra</button>
+        </div>
+
+    <header class="topbar" id="editorTopbar">
+            <div class="flex items-center gap-4 flex-wrap">
+                <div class="font-black text-slate-800 text-lg flex items-center gap-3">
+                    <i class="fas fa-edit text-blue-600 bg-blue-100 p-2.5 rounded-xl"></i> Edição da Prova
+                    <span id="save-status" class="text-xs font-bold text-emerald-600 transition-opacity duration-300 opacity-0 ml-2 bg-emerald-50 px-2 py-1 rounded border border-emerald-200"><i class="fas fa-check-circle"></i> Salvo</span>
+                </div>
+                <div class="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold border border-slate-200 shadow-sm flex gap-3">
+                    <span id="header-contador-questoes" class="text-blue-600"><i class="fas fa-list-ol"></i> 0 Questões</span>
+                    <span class="text-slate-300">|</span>
+                    <span id="pontuacao-total" class="text-yellow-600"><i class="fas fa-star"></i> 0.00 pts</span>
+                </div>
+            </div>
+
+            <div class="topbar-tools flex-wrap">
+                <!-- Controle de Espaçamento -->
+                <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 mr-2">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mr-1"><i class="fas fa-arrows-alt-v"></i> Espaçamento:</span>
+                    <select id="selectEspacamento" class="bg-white border border-slate-300 rounded text-xs font-bold p-1 outline-none focus:border-blue-500 text-slate-700" onchange="window.mudarEspacamento(this.value)">
+                        <option value="compacto">Compacto</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="amplo">Amplo</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5">
+                    
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.mudarZoom(-0.1)" title="Afastar Folha (Zoom Out)"><i class="fas fa-search-minus"></i></button>
+                    <span id="indicador-zoom" class="text-xs font-bold text-indigo-500 mx-1 w-8 text-center" title="Zoom da Página">100%</span>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.mudarZoom(0.1)" title="Aproximar Folha (Zoom In)"><i class="fas fa-search-plus"></i></button>
+
+                    <div class="w-px h-5 bg-slate-300 mx-1"></div>
+
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.mudarTamanhoFonte(1)" title="Aumentar Letra da Prova"><i class="fas fa-font"></i><i class="fas fa-plus text-[10px] align-top"></i></button>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.mudarTamanhoFonte(-1)" title="Diminuir Letra da Prova"><i class="fas fa-font"></i><i class="fas fa-minus text-[10px] align-top"></i></button>
+                    <span id="indicador-fonte" class="text-xs font-bold text-slate-400 mx-1 w-8 text-center">11pt</span>
+                    
+                    <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('undo')" title="Desfazer"><i class="fas fa-undo"></i></button>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('redo')" title="Refazer"><i class="fas fa-redo"></i></button>
+                    
+                    <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('bold')" title="Negrito"><i class="fas fa-bold"></i></button>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('italic')" title="Itálico"><i class="fas fa-italic"></i></button>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('underline')" title="Sublinhado"><i class="fas fa-underline"></i></button>
+                    
+                    <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                    <div class="flex items-center gap-1 bg-white border border-slate-200 rounded px-1 h-8" title="Cor do Texto">
+                        <i class="fas fa-font text-[10px] text-slate-400"></i>
+                        <input type="color" onchange="window.formatarTexto('foreColor', this.value)" class="w-5 h-5 p-0 border-0 rounded cursor-pointer bg-transparent">
+                    </div>
+                    <div class="flex items-center gap-1 bg-white border border-slate-200 rounded px-1 h-8" title="Cor de Fundo (Marca-texto)">
+                        <i class="fas fa-highlighter text-[10px] text-slate-400"></i>
+                        <input type="color" value="#ffff00" onchange="window.formatarTexto('hiliteColor', this.value)" class="w-5 h-5 p-0 border-0 rounded cursor-pointer bg-transparent">
+                    </div>
+                    
+                    <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('superscript')" title="Sobrescrito (Ex: x²)"><i class="fas fa-superscript"></i></button>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('subscript')" title="Subscrito (Ex: H₂O)"><i class="fas fa-subscript"></i></button>
+
+                    <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('insertUnorderedList')" title="Lista com Marcadores"><i class="fas fa-list-ul"></i></button>
+                    
+                    <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('justifyLeft')" title="Alinhar à esquerda"><i class="fas fa-align-left"></i></button>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('justifyCenter')" title="Centralizar"><i class="fas fa-align-center"></i></button>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200" onclick="window.formatarTexto('justifyRight')" title="Alinhar à direita"><i class="fas fa-align-right"></i></button>
+                    
+                    <div class="w-px h-5 bg-slate-300 mx-1"></div>
+                    <button class="btn-top !px-3 !py-1.5 border-none shadow-none bg-transparent hover:bg-slate-200 text-red-500" onclick="window.formatarTexto('removeFormat')" title="Limpar formatação de Texto"><i class="fas fa-eraser"></i></button>
+                </div>
+                <button class="btn-top border-none hover:bg-slate-100 font-bold text-slate-600" onclick="window.togglePreview()" id="btn-preview" title="Ver como vai imprimir"><i class="fas fa-desktop text-slate-400"></i> Preview</button>
+                <button class="btn-top btn-primary rounded-lg px-6 ml-2" onclick="window.imprimirProva()"><i class="fas fa-print"></i> Imprimir / Salvar PDF</button>
+            </div>
+        </header>
+
+        <header class="topbar bg-indigo-50 border-indigo-200" id="viewerTopbar" style="display: none;">
+            <div class="flex items-center gap-4 flex-wrap">
+                <div class="font-black text-indigo-800 text-lg flex items-center gap-3">
+                    <i class="fas fa-layer-group text-indigo-600 bg-indigo-100 p-2.5 rounded-xl"></i> Visualização do Lote
+                </div>
+                <div id="filtros-lote-tipos" class="flex gap-2 flex-wrap bg-white p-1 rounded-xl border border-indigo-100 shadow-sm">
+                    </div>
+            </div>
+            <div class="topbar-tools">
+                <button class="btn-top bg-emerald-600 text-white border-none hover:bg-emerald-700 font-bold rounded-xl ml-2 btn-pulse" onclick="window.acionarSalvarGabarito()"><i class="fas fa-key"></i> Salvar Gabaritos</button>
+                <button class="btn-top border-indigo-300 bg-white text-indigo-700 hover:bg-indigo-100 font-bold rounded-xl ml-2" onclick="window.voltarParaEdicao()"><i class="fas fa-arrow-left"></i> Voltar</button>
+                <button class="btn-top btn-primary !bg-indigo-600 hover:!bg-indigo-700 rounded-xl px-6 ml-2" onclick="window.imprimirProva()"><i class="fas fa-print"></i> Imprimir Tela Atual</button>
+            </div>
+        </header>
+
+        <div class="canvas-area" id="mainCanvas">
+            <div class="a4-page espacamento-normal" id="documento-prova">
+                
+                <div class="header-section" id="secao-cabecalho">
+                    <button class="btn-hide-header" onclick="window.toggleHeader()" title="Ocultar Cabeçalho"><i class="fas fa-eye-slash"></i></button>
+                    
+                    <div class="cabecalho-moderno" id="header-prova">
+                        <div class="cab-linha" style="border-bottom-width: 2px;">
+                            <div class="cab-bloco text-center" style="width: 18%; border-right-color: #cbd5e1;">
+                                <div class="logo-upload-zone" onclick="document.getElementById('logo1-upload').click()">
+                                    <img id="logo1-img" src="../Assets/Imagens/logo-seduc.jpg" alt="Logo Governo" onerror="this.src='https://via.placeholder.com/100x80/f8fafc/94a3b8?text=Add+Logo'">
+                                    <div class="logo-upload-overlay"><i class="fas fa-upload mb-1 text-lg"></i>Mudar</div>
+                                    <input type="file" id="logo1-upload" class="hidden" accept="image/*" onchange="window.mudarLogo(this, 'logo1-img')">
+                                </div>
+                            </div>
+                            <div class="cab-bloco text-center" style="width: 64%; padding: 10px; border-right-color: #cbd5e1;" id="cell-instituicao">
+                                <div id="campoNomeEscola" contenteditable="true" class="font-black text-[14px] uppercase tracking-wider text-slate-800 leading-tight outline-none hover:bg-slate-100 rounded px-1 transition">ESCOLA ESTADUAL ALMEIDA SARDINHA</div>
+                                <div id="campoSubtituloEscola" contenteditable="true" style="font-size: 10px; color: #475569; margin-top: 2px; font-weight: bold;" class="outline-none hover:bg-slate-100 rounded px-1 transition">Escola Pública Estadual</div>
+                                <div id="campoEnderecoEscola" contenteditable="true" style="font-size: 8px; color: #64748b; margin-top: 4px;" class="outline-none hover:bg-slate-100 rounded px-1 transition">Endereço: Rua B, Centro, Itacajá - TO, CEP: 77720-000 | Telefone: (63) 3439-1222</div>
+                            </div>
+                            <div class="cab-bloco text-center" style="width: 18%;">
+                                <div class="logo-upload-zone" onclick="document.getElementById('logo2-upload').click()">
+                                    <img id="logo2-img" src="../Assets/Imagens/logo-escola.jpg" alt="Logo Escola" onerror="this.src='https://via.placeholder.com/100x80/f8fafc/94a3b8?text=Add+Logo'">
+                                    <div class="logo-upload-overlay"><i class="fas fa-upload mb-1 text-lg"></i>Mudar</div>
+                                    <input type="file" id="logo2-upload" class="hidden" accept="image/*" onchange="window.mudarLogo(this, 'logo2-img')">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cab-linha bg-slate-50">
+                            <div class="cab-bloco" style="width: 80%; justify-content: center;" id="titulo-container">
+                                <h3 contenteditable="true" class="text-slate-800 text-center uppercase" id="campoTituloProva" style="margin: 0; font-size: 14pt; font-weight: 900; letter-spacing: 1px; outline:none;">AVALIAÇÃO OFICIAL BIMESTRAL</h3>
+                            </div>
+                            <div class="cab-bloco score-box" style="width: 20%;" id="cell-valor-nota">
+                                <div class="score-row"><span>VALOR:</span> <span id="header-valor-prova" class="score-val text-slate-700">0,00</span></div>
+                                <div class="score-row"><span>NOTA:</span> <span class="score-val" style="width: 30px; border-bottom: 1px solid #1d4ed8; display:inline-block; height:12px;"></span></div>
+                            </div>
+                        </div>
+
+                        <div class="cab-linha">
+                            <div class="cab-bloco" style="width: 50%;">
+                                <div class="cab-label">Disciplina / Componente Curricular</div>
+                                <div class="cab-valor"><span class="editable-field" id="campoDisciplina" contenteditable="true" style="width: 90%;">MATEMÁTICA</span></div>
+                            </div>
+                            <div class="cab-bloco" style="width: 50%;">
+                                <div class="cab-label">Professor(a)</div>
+                                <div class="cab-valor"><span class="editable-field" id="campoNomeProfessor" contenteditable="true" style="width: 90%;">Professor(a)</span></div>
+                            </div>
+                        </div>
+
+                        <div class="cab-linha">
+                            <div class="cab-bloco" style="width: 85%;">
+                                <div class="cab-label">Nome do(a) Aluno(a)</div>
+                                <div class="cab-valor"><span class="editable-field" id="campoNomeAluno" contenteditable="true" style="width: 95%;"></span></div>
+                            </div>
+                            <div class="cab-bloco text-center" style="width: 15%;">
+                                <div class="cab-label text-center">Nº</div>
+                                <div class="cab-valor justify-center"><span class="editable-field text-center" contenteditable="true" style="width: 80%;"></span></div>
+                            </div>
+                        </div>
+
+                        <div class="cab-linha">
+                            <div class="cab-bloco" style="width: 20%;">
+                                <div class="cab-label">Série/Turma</div>
+                                <div class="cab-valor"><span class="editable-field" id="campoTurma" contenteditable="true" style="width: 80%;"></span></div>
+                            </div>
+                            <div class="cab-bloco" style="width: 20%;">
+                                <div class="cab-label">Turno</div>
+                                <div class="cab-valor"><span class="editable-field" id="campoTurno" contenteditable="true" style="width: 80%;">Matutino</span></div>
+                            </div>
+                            <div class="cab-bloco" style="width: 20%;" id="cell-bimestre">
+                                <div class="cab-label">Bimestre/Etapa</div>
+                                <div class="cab-valor"><span class="editable-field" id="campoBimestre" contenteditable="true" style="width: 80%;">1º Bimestre</span></div>
+                            </div>
+                            <div class="cab-bloco" style="width: 20%;" id="cell-data">
+                                <div class="cab-label">Data</div>
+                                <div class="cab-valor"><span class="editable-field" id="campoData" contenteditable="true" style="width: 80%;">___/___/2026</span></div>
+                            </div>
+                            
+                            <!-- SISTEMA DE MÚLTIPLAS ANPs (Inicialmente oculto até selecionar ANP) -->
+                            <div class="cab-bloco" style="width: 20%; display:none; background: #fef2f2;" id="container-carga-horaria">
+                                <div class="cab-label" style="color: #991b1b; display:flex; justify-content: space-between;">Cargas/ANPs <button onclick="window.adicionarANP()" class="btn-add-anp hide-on-print" title="Adicionar Data/Carga"><i class="fas fa-plus"></i></button></div>
+                                <div class="anp-container" id="container-anp-tags">
+                                    <div class="anp-badge"><span><span contenteditable="true" class="outline-none">01/04</span>: <span contenteditable="true" class="outline-none">2h</span></span><button onclick="this.parentElement.remove(); window.salvarRascunhoLocal();"><i class="fas fa-times"></i></button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="instrucoes-modernas" id="instrucoes-prova">
+                        <div class="inst-titulo"><i class="fas fa-info-circle"></i> INSTRUÇÕES GERAIS PARA A AVALIAÇÃO</div>
+                        <ul contenteditable="true">
+                            <li>Preencha o cabeçalho com letra legível.</li>
+                            <li>Para as questões objetivas, há apenas <b>UMA</b> resposta correta.</li>
+                            <li>As respostas devem ser marcadas no <b>Cartão Resposta</b> preenchendo a bolinha completamente.</li>
+                            <li>Use caneta esferográfica de tinta azul ou preta. Rasuras implicarão na anulação da questão.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="gabarito-area-top"></div>
+                <div id="prova-content" class="prova-body"></div>
+            </div>
+
+            <div id="modelos-gerados-container" style="display:none; width: 100%; flex-direction: column; align-items: center;"></div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal SmartPaste (Aprimorado) -->
+<div id="modalSmartPaste" class="modal">
+    <div class="modal-content text-black max-w-3xl">
+        <h2 class="text-2xl font-black mb-2 border-b border-slate-100 pb-4 text-slate-800">
+            <i class="fas fa-paste text-blue-600 mr-2"></i> Assistente de Colagem Mágica (IA)
+        </h2>
+        
+        <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl mb-4 text-sm text-blue-800 flex flex-col gap-2 relative">
+            <h4 class="font-bold"><i class="fas fa-lightbulb text-yellow-500"></i> Como formatar o texto para colar:</h4>
+            <ul class="list-disc pl-5 space-y-1">
+                <li><b>Separação:</b> Pule uma linha em branco (<code>Enter</code> duas vezes) entre cada questão.</li>
+                <li><b>Objetivas:</b> Alternativas devem começar com <code>a)</code>, <code>b)</code>. Marque a correta com asterisco: <code>*b)</code></li>
+                <li><b>Verdadeiro/Falso:</b> Comece as afirmativas com <code>( )</code>, <code>(V)</code> ou <code>(F)</code>.</li>
+                <li><b>Textos e Discursivas:</b> Se a questão for muito longa e sem interrogação, será colada como Texto de Apoio.</li>
+            </ul>
+        </div>
+
+        <div class="relative">
+            <textarea id="smartPasteInput" class="w-full h-64 p-4 border border-slate-300 rounded-xl font-mono text-sm bg-white mb-6 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none shadow-inner" placeholder='Cole as respostas geradas pelo ChatGPT/Claude aqui...'></textarea>
+            <button class="absolute top-2 right-2 bg-slate-200 hover:bg-slate-300 text-slate-600 px-3 py-1 rounded text-xs font-bold transition" onclick="document.getElementById('smartPasteInput').value=''">Limpar</button>
+        </div>
+        
+        <div class="flex justify-between items-center">
+            <button class="px-6 py-3 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold text-slate-700 transition" onclick="window.closeModals()">Cancelar</button>
+            <button class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl shadow-md transition" onclick="window.processarSmartPaste()">
+                <i class="fas fa-magic mr-2"></i> Processar e Gerar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Prompts IA -->
+<div id="modalPromptsIA" class="modal">
+    <div class="modal-content text-black max-w-4xl">
+        <h2 class="text-2xl font-black mb-2 border-b border-slate-100 pb-4 text-slate-800">
+            <i class="fas fa-robot text-indigo-600 mr-2"></i> Gerador de Prompts Mestre para IA
+        </h2>
+        <p class="text-sm font-medium text-slate-500 mb-4">
+            Copie um dos comandos e cole no <b>ChatGPT, Gemini ou Claude</b>. O campo <code>[INSERIR TEMA]</code> será preenchido automaticamente com a disciplina atual.
+        </p>
+
+        <div class="grid grid-cols-2 gap-4 modal-body-scroll pb-2">
+            <!-- Prompt 1 -->
+            <div class="border border-indigo-100 rounded-xl p-5 bg-gradient-to-b from-white to-indigo-50 relative shadow-sm hover:shadow-md transition">
+                <button onclick="window.copiarPrompt('prompt1')" class="absolute top-4 right-4 bg-indigo-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg hover:bg-indigo-700 transition shadow"><i class="fas fa-copy"></i> Copiar</button>
+                <h4 class="font-black text-indigo-800 mb-3"><i class="fas fa-list-ul text-blue-500 mr-1"></i> Múltipla Escolha</h4>
+                <p id="prompt1" class="text-xs font-mono whitespace-pre-wrap text-slate-600 select-all p-3 bg-white/80 rounded border border-indigo-100/50 leading-relaxed">Atue como um professor especialista elaborador de provas. Crie 5 questões INÉDITAS de múltipla escolha sobre [INSERIR TEMA AQUI]. O nível de dificuldade deve ser MÉDIO.&#10;&#10;Siga ESTRITAMENTE esta formatação:&#10;1. O enunciado na primeira linha.&#10;2. Logo abaixo, as 5 alternativas (de "a)" até "e)").&#10;3. Para indicar a resposta correta, coloque um asterisco (*) exatamente antes da letra da alternativa correta. Exemplo: *c) Esta é a correta.&#10;4. Separe CADA QUESTÃO pulando uma linha em branco. Não coloque números antes dos enunciados.</p>
+            </div>
+
+            <!-- Prompt 2 -->
+            <div class="border border-emerald-100 rounded-xl p-5 bg-gradient-to-b from-white to-emerald-50 relative shadow-sm hover:shadow-md transition">
+                <button onclick="window.copiarPrompt('prompt2')" class="absolute top-4 right-4 bg-emerald-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg hover:bg-emerald-700 transition shadow"><i class="fas fa-copy"></i> Copiar</button>
+                <h4 class="font-black text-emerald-800 mb-3"><i class="fas fa-check-double text-emerald-500 mr-1"></i> Verdadeiro ou Falso</h4>
+                <p id="prompt2" class="text-xs font-mono whitespace-pre-wrap text-slate-600 select-all p-3 bg-white/80 rounded border border-emerald-100/50 leading-relaxed">Atue como um professor especialista. Crie 3 questões do tipo Verdadeiro ou Falso sobre [INSERIR TEMA AQUI].&#10;&#10;Siga ESTRITAMENTE esta formatação:&#10;1. O enunciado na primeira linha.&#10;2. Logo abaixo, forneça de 3 a 5 afirmativas.&#10;3. Comece cada afirmativa ESTRITAMENTE com (V) para verdadeira ou (F) para falsa. Exemplo: (V) Afirmação correta.&#10;4. Pule uma linha em branco para separar as questões. Não numere os enunciados nem adicione explicações extras.</p>
+            </div>
+
+            <!-- Prompt 3 -->
+            <div class="border border-purple-100 rounded-xl p-5 bg-gradient-to-b from-white to-purple-50 relative shadow-sm hover:shadow-md transition">
+                <button onclick="window.copiarPrompt('prompt3')" class="absolute top-4 right-4 bg-purple-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg hover:bg-purple-700 transition shadow"><i class="fas fa-copy"></i> Copiar</button>
+                <h4 class="font-black text-purple-800 mb-3"><i class="fas fa-pen-line text-purple-500 mr-1"></i> Discursivas (Abertas)</h4>
+                <p id="prompt3" class="text-xs font-mono whitespace-pre-wrap text-slate-600 select-all p-3 bg-white/80 rounded border border-purple-100/50 leading-relaxed">Atue como um professor especialista. Crie 3 questões discursivas (abertas) bem elaboradas que exijam reflexão ou cálculo sobre [INSERIR TEMA AQUI].&#10;&#10;Siga ESTRITAMENTE esta formatação:&#10;1. Digite APENAS o enunciado da questão.&#10;2. Não coloque letras de alternativas nem parênteses de verdadeiro ou falso.&#10;3. Não coloque a resposta ou gabarito junto com a questão.&#10;4. Pule uma linha em branco entre uma questão e outra para que o sistema consiga separá-las.</p>
+            </div>
+
+            <!-- Prompt 4 -->
+            <div class="border border-orange-100 rounded-xl p-5 bg-gradient-to-b from-white to-orange-50 relative shadow-sm hover:shadow-md transition">
+                <button onclick="window.copiarPrompt('prompt4')" class="absolute top-4 right-4 bg-orange-600 text-white px-3 py-1.5 text-xs font-bold rounded-lg hover:bg-orange-700 transition shadow"><i class="fas fa-copy"></i> Copiar</button>
+                <h4 class="font-black text-orange-800 mb-3"><i class="fas fa-book-open text-orange-500 mr-1"></i> Interpretação de Texto</h4>
+                <p id="prompt4" class="text-xs font-mono whitespace-pre-wrap text-slate-600 select-all p-3 bg-white/80 rounded border border-orange-100/50 leading-relaxed">Gere um texto base curto e interessante (aprox. 150 palavras) sobre [INSERIR TEMA AQUI]. Em seguida, crie 3 questões de Múltipla Escolha sobre o texto.&#10;&#10;Formatação Exigida:&#10;1. Comece com o título do texto e o texto em si. Dê um Enter duplo (pule uma linha em branco).&#10;2. Para as questões, coloque o enunciado.&#10;3. Abaixo do enunciado, coloque 5 alternativas de a) até e).&#10;4. Marque a alternativa correta com um asterisco grudado na letra, ex: *b) Resposta.&#10;5. Sempre pule uma linha em branco entre o texto e a primeira questão, e entre uma questão e outra.</p>
+            </div>
+        </div>
+
+        <div class="flex justify-end items-center mt-4 border-t border-slate-100 pt-4">
+            <button class="px-6 py-3 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold text-slate-700 transition" onclick="window.closeModals()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalVerGabaritos" class="modal">
+    <div class="modal-content text-black h-full max-h-[90vh]">
+        <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+            <h2 class="text-2xl font-black text-slate-800"><i class="fas fa-key text-teal-600 mr-2"></i> Meus Gabaritos Oficiais</h2>
+            <button onclick="window.closeModals()" class="text-slate-400 hover:text-red-500 transition text-2xl"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="listaGabaritosSalvos" class="modal-body-scroll space-y-4 pr-2"></div>
+    </div>
+</div>
+
+<div id="modalProvasSalvas" class="modal">
+    <div class="modal-content text-black h-full max-h-[90vh]">
+        <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+            <h2 class="text-2xl font-black text-slate-800"><i class="fas fa-folder-open text-yellow-500 mr-2"></i> Minhas Provas Salvas</h2>
+            <button onclick="window.closeModals()" class="text-slate-400 hover:text-red-500 transition text-2xl"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="listaProvasSalvas" class="modal-body-scroll space-y-4 pr-2"></div>
+    </div>
+</div>
+
+<!-- MODAL DE CONFIGURAÇÃO (Com Abas) -->
+<div id="modalConfigInicial" class="modal">
+    <div class="modal-content text-black max-w-3xl">
+        <h2 class="text-2xl font-black mb-2 pb-2 text-slate-800 flex justify-between items-center">
+            <span><i class="fas fa-sliders-h text-indigo-600 mr-2"></i> Configurações Avançadas</span>
+            <button onclick="window.closeModals()" class="text-slate-400 hover:text-red-500 transition text-2xl"><i class="fas fa-times"></i></button>
+        </h2>
+        
+        <!-- Sistema de Abas -->
+        <div class="flex border-b border-slate-200 mb-4">
+            <div class="tab-btn active" onclick="window.switchTabConfig('tab-prova')"><i class="fas fa-file-alt mr-1"></i> Dados da Prova Atual</div>
+            <div class="tab-btn" onclick="window.switchTabConfig('tab-perfil')"><i class="fas fa-user-cog mr-1"></i> Meu Perfil & Instituição Padrão</div>
+        </div>
+        
+        <div class="modal-body-scroll pr-2">
+            <!-- ABA 1: PROVA ATUAL -->
+            <div id="tab-prova" class="tab-content active">
+                <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100 mb-4 text-sm text-indigo-800 flex items-center gap-3">
+                    <i class="fas fa-info-circle text-2xl text-indigo-500"></i>
+                    <p>Preencha os dados da prova <b>que você está editando agora</b>. Isso atualizará o cabeçalho automaticamente.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Data da Aplicação</label>
+                        <input type="date" id="configData" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-bold outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Turno</label>
+                        <select id="configTurno" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-bold outline-none focus:border-indigo-500 custom-select">
+                            <option value="Matutino">Matutino</option>
+                            <option value="Vespertino">Vespertino</option>
+                            <option value="Noturno">Noturno</option>
+                            <option value="Integral">Integral</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Disciplina / Componente</label>
+                        <input type="text" id="configDisciplina" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-bold outline-none focus:border-indigo-500" placeholder="Ex: Matemática, Biologia...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 2: PERFIL E PADRÕES -->
+            <div id="tab-perfil" class="tab-content">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <h3 class="text-sm font-black text-slate-700 mb-3"><i class="fas fa-user-tie text-purple-500 mr-1"></i> Perfil do Professor</h3>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Nome para Assinatura</label>
+                            <input type="text" id="configProf" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-bold outline-none focus:border-purple-500" placeholder="Ex: Prof. Dr. João Silva">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="text-sm font-black text-slate-700 mb-3"><i class="fas fa-school text-blue-500 mr-1"></i> Instituição Padrão</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Nome da Escola</label>
+                            <input type="text" id="configEscola" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-bold outline-none focus:border-blue-500" placeholder="Ex: ESCOLA ESTADUAL...">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Subtítulo (Opcional)</label>
+                            <input type="text" id="configSubtitulo" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-bold outline-none focus:border-blue-500" placeholder="Ex: Escola Pública Estadual">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Endereço / Contato</label>
+                            <input type="text" id="configEndereco" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-bold outline-none focus:border-blue-500" placeholder="Endereço e Telefone">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center mt-4 border-t border-slate-100 pt-4">
+            <label class="flex items-center gap-2 text-sm font-bold text-indigo-700 cursor-pointer bg-indigo-50 p-2.5 rounded-lg border border-indigo-200 shadow-sm transition hover:bg-indigo-100">
+                <input type="checkbox" id="configSalvarPadrao" class="w-4 h-4 text-indigo-600 rounded" checked>
+                Salvar como padrões na conta
+            </label>
+            <div class="flex gap-2">
+                <button class="px-6 py-2.5 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-slate-700 transition" onclick="window.closeModals()">Cancelar</button>
+                <button class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-lg shadow-md transition" onclick="window.aplicarConfigIniciais()">
+                    <i class="fas fa-check mr-2"></i> Aplicar e Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input type="file" id="imageUploadInput" accept="image/*" style="display: none;">
+
+<script type="module" src="./JS/gerador_provas.js"></script>
+</body>
+</html>

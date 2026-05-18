@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de PEI - Almeida Sardinha</title>
+   <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+<link rel="stylesheet" href="./CSS/gerardor_pei.css">
+    
+</head>
+<body>
+
+<datalist id="lista-disciplinas">
+    <option value="LÍNGUA PORTUGUESA E SUAS LITERATURAS">
+    <option value="MATEMÁTICA">
+    <option value="HISTÓRIA">
+    <option value="GEOGRAFIA">
+    <option value="FÍSICA">
+    <option value="QUÍMICA">
+    <option value="BIOLOGIA">
+    <option value="FILOSOFIA">
+    <option value="SOCIOLOGIA">
+    <option value="ARTE">
+    <option value="EDUCAÇÃO FÍSICA">
+    <option value="LÍNGUA INGLESA">
+    <option value="CIÊNCIAS">
+</datalist>
+
+<datalist id="sugestoes_acoes">
+    <option value="Atendimento individualizado no contraturno">
+    <option value="Uso de jogos lúdicos e materiais manipuláveis">
+    <option value="Trabalho em pares (monitoria dirigida)">
+    <option value="Resolução guiada passo a passo de exercícios">
+    <option value="Uso de mapas mentais visuais coloridos">
+    <option value="Atividades práticas com material concreto">
+    <option value="Uso de softwares educacionais e tablets">
+    <option value="Adequação do tempo de prova e leitura mediada">
+</datalist>
+
+<datalist id="lista_periodos">
+    <option value="Abril/2026">
+    <option value="Maio/2026">
+    <option value="Junho/2026">
+    <option value="Julho/2026">
+    <option value="Agosto/2026">
+    <option value="Ao longo do bimestre">
+    <option value="Semanalmente">
+</datalist>
+
+<datalist id="lista_responsaveis">
+    <option value="Prof. Regente">
+    <option value="Prof. Regente e Prof. AEE">
+    <option value="Prof. AEE (Sala de Recursos)">
+    <option value="Equipe Multiprofissional">
+    <option value="Coordenação Pedagógica">
+</datalist>
+
+<div class="toast" id="toast">✅ Operação realizada!</div>
+
+<div class="modal-overlay" id="draft-overlay">
+    <div class="modal-content">
+        <h2 style="color: var(--secondary); margin-top: 0; font-size: 1.8rem;">📝 Rascunho Encontrado</h2>
+        <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 1.05rem;">Encontramos um PEI que você estava editando e não foi salvo. Deseja restaurá-lo?</p>
+        <div style="display:flex; gap:15px;">
+            <button class="btn btn-outline" style="flex:1;" onclick="window.descartarRascunho()">Descartar</button>
+            <button class="btn btn-success" style="flex:1;" onclick="window.restaurarRascunho()">Restaurar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="login-overlay" style="display: flex;">
+    <div class="modal-content">
+        <h2 style="color: var(--secondary); margin-top: 0; font-weight: 800; font-size: 1.8rem;">🔐 Acesso PEI Oficial</h2>
+        <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 1rem;">Faça login para sincronizar seus documentos na nuvem do sistema.</p>
+        <div class="form-group"><input type="email" id="login-email" placeholder="E-mail Institucional" autocomplete="email"></div>
+        <div class="form-group"><input type="password" id="login-senha" placeholder="Senha" autocomplete="current-password"></div>
+        <button class="btn" style="width: 100%; margin-bottom: 15px; font-size: 1.1rem; padding: 16px;" id="btn-login">Entrar no Sistema</button>
+        <button class="btn btn-outline" style="width: 100%; border-style: dashed;" onclick="window.iniciarOffline()">Trabalhar Offline</button>
+    </div>
+</div>
+
+<nav class="navbar no-print">
+    <h1><i class="ph-fill ph-file-text" style="font-size: 1.5rem;"></i> Gerador de PEI PRO</h1>
+    <div class="nav-controls" id="user-controls" style="display: none;">
+        <div id="status-salvamento" class="save-status saved" style="display:none;">
+            <span id="status-icon">✅</span> <span id="status-text">Salvo</span>
+        </div>
+        <span id="user-email" style="font-weight: 600; color: var(--text-muted); font-size: 0.9rem; margin-left: 10px;"></span>
+        <button class="btn btn-outline" style="padding: 10px 16px; font-size: 0.85rem; border-radius: 8px;" onclick="window.toggleTheme()">🌙 Tema</button>
+        <button class="btn btn-danger" style="padding: 10px 16px; font-size: 0.85rem; border-radius: 8px;" id="btn-logout">Sair</button>
+    </div>
+</nav>
+
+<div class="app-layout" id="app-layout" style="display: none;">
+    <aside class="sidebar no-print">
+        <a class="menu-item active" onclick="switchView('dashboard', this)"><i class="ph-bold ph-squares-four" style="font-size: 1.2rem;"></i> Painel Geral</a>
+        <a class="menu-item" onclick="switchView('form-pei', this); window.limparFormulario(true);"><i class="ph-bold ph-file-plus" style="font-size: 1.2rem;"></i> Novo PEI</a>
+        <a class="menu-item" onclick="switchView('meus-peis', this); window.carregarListaPEIs();"><i class="ph-bold ph-folder-open" style="font-size: 1.2rem;"></i> Meus PEIs Salvos</a>
+        <a class="menu-item" onclick="switchView('perfil', this)"><i class="ph-bold ph-user-gear" style="font-size: 1.2rem;"></i> Perfil Expandido</a>
+    </aside>
+
+    <main class="main-content">
+        
+        <section id="view-dashboard" class="view-section active">
+            <h2 id="boas-vindas" style="color: var(--primary); margin-top: 0; font-size: 2rem; font-weight: 800;">Olá, Professor(a)! 👋</h2>
+            <p style="color: var(--text-muted); margin-bottom: 40px; font-size: 1.1rem;">Bem-vindo ao sistema inteligente de Plano de Ensino Individualizado.</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; margin-bottom: 40px;">
+                <div class="card" style="margin: 0; text-align: center; padding: 35px 20px; border-left: none; background: #ecfdf5; border: 1px solid #a7f3d0; box-shadow: none;">
+                    <h3 id="stat-nuvem" style="font-size: 3.5rem; color: var(--secondary); margin: 0 0 10px 0; line-height: 1;">0</h3>
+                    <p style="margin: 0; color: var(--secondary-hover); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.85rem;">PEIs na Nuvem</p>
+                </div>
+                <div class="card" style="margin: 0; text-align: center; padding: 35px 20px; border-left: none; background: #fffbeb; border: 1px solid #fde68a; box-shadow: none;">
+                    <h3 id="stat-offline" style="font-size: 3.5rem; color: var(--warning); margin: 0 0 10px 0; line-height: 1;">0</h3>
+                    <p style="margin: 0; color: #b45309; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.85rem;">Salvos Localmente</p>
+                </div>
+            </div>
+            
+            <div class="alert-box alert-info">
+                <span style="font-size: 1.5rem;">💡</span> 
+                <div><strong>Dica de Produtividade:</strong> Configure seu <strong>Perfil Expandido</strong> primeiro! Você pode salvar sua Metodologia e Avaliação padrão lá, e o sistema preencherá todos os novos PEIs automaticamente.</div>
+            </div>
+        </section>
+
+        <section id="view-perfil" class="view-section">
+            <div class="card">
+                <div class="card-body">
+                    <h2 style="margin-top:0; color: var(--primary); font-weight: 800; font-size: 1.8rem;">👤 Perfil Avançado</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 35px; font-size: 1.05rem;">Defina suas preferências para acelerar a criação de PEIs.</p>
+                    
+                    <div class="form-grid">
+                        <div class="form-group"><label>Seu Nome Completo</label><input type="text" id="prof-nome-perfil" autocomplete="name"></div>
+                        <div class="form-group">
+                            <label>Componente Curricular Padrão</label>
+                            <input type="text" id="prof-comp-perfil" list="lista-disciplinas" placeholder="Ex: HISTÓRIA">
+                            <span class="help-text">Irá autopreencher as habilidades da BNCC.</span>
+                        </div>
+                        <div class="form-group"><label>Turmas (Opcional)</label><input type="text" id="prof-turma-perfil" placeholder="Ex: 92.01/EF"></div>
+                    </div>
+                    
+                    <h3 style="color: var(--primary); font-size: 1.1rem; margin-top: 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px;">Textos Padrão (Autopreenchimento)</h3>
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label>Sua Metodologia Padrão para Inclusão</label>
+                        <textarea id="prof-metod-perfil" class="auto-resize" placeholder="Descreva as metodologias e recursos que você costuma usar na educação especial..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Seus Critérios de Avaliação Padrão</label>
+                        <textarea id="prof-aval-perfil" class="auto-resize" placeholder="Descreva como você costuma avaliar os alunos da educação especial..."></textarea>
+                    </div>
+
+                    <button class="btn btn-success" style="width:100%; padding: 20px; margin-top: 15px; font-size: 1.1rem;" onclick="window.salvarPerfil()">💾 Salvar Perfil Expandido</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-meus-peis" class="view-section">
+            <h2 style="margin-top:0; color: var(--primary); font-weight: 800; font-size: 1.8rem;">📂 Arquivo de PEIs</h2>
+            <input type="text" id="filtro-peis" placeholder="🔍 Pesquise por aluno, turma ou componente..." onkeyup="window.filtrarPEIs()" style="margin-bottom: 30px; width: 100%; padding: 20px; border-radius: var(--radius); border: 2px solid var(--border); box-shadow: var(--shadow-sm); background: var(--surface); font-size: 1.05rem;">
+            <div id="container-peis-salvos"></div>
+        </section>
+
+        <section id="view-form-pei" class="view-section">
+            <input type="hidden" id="id_pei_nuvem" value="">
+            
+            <div class="alert-box alert-warning" style="margin-bottom: 25px;">
+                <span style="font-size: 1.5rem;">🔄</span> 
+                <div><strong>Salvamento Automático Ativo:</strong> Seus dados são rascunhados localmente para evitar perdas, mas lembre-se de <strong>"Salvar PEI na Nuvem"</strong> ao terminar.</div>
+            </div>
+
+            <div class="alert-box alert-magic" style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 12px; border-left: 4px solid var(--magic);">
+                <div style="font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; color: var(--magic);"><i class="ph-fill ph-magic-wand" style="font-size: 1.5rem;"></i> Textos-Base de Laudos</div>
+                <span style="font-size: 0.95rem; color: var(--text-main);">Clique abaixo para <strong>preencher a Seção 2 automaticamente</strong> com o perfil padrão de cada diagnóstico.</span>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 5px;">
+                    <button class="btn" style="background: #7e22ce; padding: 10px 18px;" onclick="window.aplicarTemplate('TEA')">Template TEA</button>
+                    <button class="btn" style="background: #0284c7; padding: 10px 18px;" onclick="window.aplicarTemplate('TDAH')">Template TDAH</button>
+                    <button class="btn" style="background: #059669; padding: 10px 18px;" onclick="window.aplicarTemplate('DI')">Template D. Intelectual</button>
+                </div>
+            </div>
+
+            <details class="card" open>
+                <summary><span>👤 1. Dados Gerais e Identificação</span></summary>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Nome do Estudante</label><input type="text" id="est_nome" placeholder="Ex: Markus Ribeiro Soares" oninput="window.triggerAutoSave()" autocomplete="name"></div>
+                        <div class="form-group"><label>Nº Chamada</label><input type="number" id="est_numero" placeholder="Ex: 15" oninput="window.triggerAutoSave()"></div>
+                        <div class="form-group"><label>Turma</label><input type="text" id="turma" oninput="window.triggerAutoSave()"></div>
+                        <div class="form-group">
+                            <label>Componente Curricular (Gatilho)</label>
+                            <input type="text" id="componente" list="lista-disciplinas" placeholder="Ex: HISTÓRIA" onchange="window.buscarMatrizCurricular(); window.triggerAutoSave()">
+                            <span class="help-text">Ao preencher, a BNCC será buscada na nuvem.</span>
+                        </div>
+                        <div class="form-group"><label>Professor(a) Regente</label><input type="text" id="prof_nome" oninput="window.triggerAutoSave()" autocomplete="name"></div>
+                        <div class="form-group"><label>Período (Bimestre)</label>
+                            <select id="periodo" onchange="window.triggerAutoSave()">
+                                <option value="Primeiro Bimestre">1º Bimestre</option>
+                                <option value="Segundo Bimestre">2º Bimestre</option>
+                                <option value="Terceiro Bimestre">3º Bimestre</option>
+                                <option value="Quarto Bimestre">4º Bimestre</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="card" open>
+                <summary><span>🧠 2. Especificidades do Estudante</span></summary>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Breve histórico clínico e familiar:</label>
+                        <textarea id="hist_clinico" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('hist_clinico', 'Acompanhamento médico contínuo e uso de medicação controlada.')">➕ Uso de Medicação</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('hist_clinico', 'Possui laudo multiprofissional e acompanhamento na sala de AEE no contraturno.')">➕ Frequenta AEE</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('hist_clinico', 'Acompanhamento fonoaudiológico e psicológico regular.')">➕ Fono/Psicólogo</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>Breve descrição da condição específica:</label>
+                        <textarea id="condicao" class="auto-resize" placeholder="Como o diagnóstico impacta na sala de aula?" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('condicao', 'Dificuldade de manter o foco e atenção sustentada em atividades longas.')">➕ Desatenção</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('condicao', 'Apresenta sensibilidade sensorial a barulhos e ambientes agitados.')">➕ Sensibilidade</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('condicao', 'Necessita de mediação constante para compreensão de rotinas e comandos.')">➕ Mediação Constante</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>Conhecimentos, habilidades e afinidades:</label>
+                        <textarea id="afinidades" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('afinidades', 'Afinidade com recursos tecnológicos e jogos educacionais interativos.')">➕ Jogos Digitais</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('afinidades', 'Demonstra grande potencial em atividades de expressão artística e desenho.')">➕ Artes/Desenho</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('afinidades', 'Facilidade com material concreto e rotinas lúdicas.')">➕ Material Lúdico</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>Principais barreiras a serem superadas:</label>
+                        <textarea id="barreiras" class="auto-resize" placeholder="Dificuldades de leitura? Foco? Socialização?" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('barreiras', 'Dificuldade de concentração por períodos prolongados de tempo.')">➕ Baixa Concentração</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('barreiras', 'Defasagem significativa em leitura e interpretação textual.')">➕ Defasagem Leitura</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('barreiras', 'Dificuldade na assimilação de conceitos lógicos e matemáticos abstratos.')">➕ Dif. Abstração</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('barreiras', 'Dificuldade na socialização e interação com os pares.')">➕ Socialização</span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="card" open>
+                <summary><span>🎯 3. Habilidades e Objeto do Conhecimento</span></summary>
+                <div class="card-body">
+                    <div class="alert-box alert-info" style="margin-top: -10px; margin-bottom: 30px;">
+                        <span style="font-size: 1.5rem;">💡</span> 
+                        <div><strong>Lembrete:</strong> Ao inserir o componente na Seção 1, a BNCC da turma é puxada automaticamente. Foque em preencher os campos de <strong>Adaptação para o Estudante</strong>.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Habilidades da Turma (BNCC/DCT):</label>
+                        <textarea id="hab_turma" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label style="color: var(--secondary); font-size: 0.85rem;">Habilidades (Adaptação/Flexibilização p/ o estudante):</label>
+                        <textarea id="hab_adaptadas" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('hab_adaptadas', 'Reconhecer e identificar conceitos chave de forma visual, simplificando a habilidade original.')">➕ Simplificar Conceitos</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('hab_adaptadas', 'Aplicar o conhecimento em situações práticas do cotidiano do estudante.')">➕ Foco Prático</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('hab_adaptadas', 'Desenvolver a habilidade através de estímulos visuais e táteis.')">➕ Uso de Imagens</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>Objeto de Conhecimento (Conteúdos da Turma):</label>
+                        <textarea id="obj_turma" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label style="color: var(--secondary); font-size: 0.85rem;">Objetos Adaptados (Como flexibilizar):</label>
+                        <textarea id="obj_adaptados" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('obj_adaptados', 'Reduzir a carga de leitura densa e priorizar o estímulo visual e a síntese.')">➕ Reduzir Leitura</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('obj_adaptados', 'Dividir o conteúdo em blocos menores de tempo para não sobrecarregar a memória de trabalho.')">➕ Dividir Conteúdo</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('obj_adaptados', 'Focar em elementos concretos e evitar abstrações complexas não essenciais.')">➕ Foco no Concreto</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('obj_adaptados', 'Utilizar mapas mentais para organizar as informações principais do conteúdo.')">➕ Mapas Mentais</span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="card" open>
+                <summary><span>📅 4. Período e 🛠️ 5. Estratégias Pedagógicas</span></summary>
+                <div class="card-body">
+                    <div class="form-grid" style="margin-bottom: 35px;">
+                        <div class="form-group">
+                            <label>Data de Início do PEI</label>
+                            <input type="date" id="per_inicio" oninput="window.triggerAutoSave()">
+                        </div>
+                        <div class="form-group">
+                            <label>Data de Término Prevista</label>
+                            <input type="date" id="per_termino" oninput="window.triggerAutoSave()">
+                            <span class="help-text">Normalmente coincide com o fim do bimestre.</span>
+                        </div>
+                    </div>
+                    
+                    <label style="font-size: 1rem; color: var(--primary); margin-bottom: 8px;">Tabela de Ações e Intervenções Dinâmicas</label>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0; margin-bottom: 20px;">
+                        🖱️ <strong>Dica de uso:</strong> Dê um <strong>duplo clique</strong> dentro de qualquer campo da tabela para ver opções prontas de autopreenchimento!
+                    </p>
+                    
+                    <table class="table-dinamica" id="tabela-estrategias">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Ação / Estratégia</th>
+                                <th style="width: 20%;">Período/Mês</th>
+                                <th style="width: 25%;">Responsável</th>
+                                <th style="width: 5%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-estrategias">
+                        </tbody>
+                    </table>
+                    <button class="btn btn-outline" style="width: 100%; border: 2px dashed var(--border); margin-top: 15px; padding: 16px;" onclick="window.adicionarLinhaEstrategia()">➕ Adicionar Nova Estratégia</button>
+                </div>
+            </details>
+
+            <details class="card">
+                <summary><span>📚 6. Recursos, 📈 7. Avaliação e 📝 8. Obs</span></summary>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Objetivos Gerais do PEI (Seção Adicional):</label>
+                        <textarea id="objetivos" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('objetivos', 'Desenvolver a autonomia em sala de aula e a interação social com os pares.')">➕ Autonomia e Interação</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('objetivos', 'Aprimorar a coordenação motora fina e a escrita de palavras simples.')">➕ Escrita/Motora</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('objetivos', 'Melhorar o tempo de foco e atenção na resolução de atividades.')">➕ Foco/Atenção</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>Metodologias Gerais (Como ensinar):</label>
+                        <textarea id="metodologia" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('metodologia', 'Instrução em pares e monitoria dirigida por colegas de classe.')">➕ Instrução em Pares</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('metodologia', 'Aulas expositivas curtas, priorizando o lúdico e a resolução de problemas práticos.')">➕ Lúdico/Prático</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('metodologia', 'Uso contínuo de reforço positivo para cada etapa concluída.')">➕ Reforço Positivo</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>6. Recursos Didáticos e Tecnológicos</label>
+                        <textarea id="recursos_didaticos" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('recursos_didaticos', 'Listas de exercícios niveladas com fonte ampliada e maior espaçamento.')">➕ Listas Adaptadas</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('recursos_didaticos', 'Material dourado, ábaco e jogos lúdicos de encaixe.')">➕ Material Concreto</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('recursos_didaticos', 'Uso do Laboratório de Informática ou Tablets Educacionais.')">➕ Tecnologia</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('recursos_didaticos', 'Cards visuais e pranchas de comunicação alternativa.')">➕ Apoio Visual</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>7. Avaliação e Acompanhamento</label>
+                        <textarea id="avaliacao" class="auto-resize" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('avaliacao', 'Avaliação baseada na observação diária, engajamento e construção de portfólio físico.')">➕ Observação/Portfólio</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('avaliacao', 'Priorização de avaliações orais ou práticas em detrimento de provas longas e escritas.')">➕ Provas Orais/Práticas</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('avaliacao', 'Avaliação contínua com feedback imediato e mediação do professor.')">➕ Mediação Constante</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>8. Observações Adicionais</label>
+                        <textarea id="observacoes" class="auto-resize" placeholder="Encaminhamentos ou necessidades específicas para avaliação..." oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('observacoes', 'Estudante necessita de tempo estendido para a realização das atividades e provas.')">➕ Tempo Extra</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('observacoes', 'Necessita da presença de leitor e transcritor ou professor de apoio durante as avaliações.')">➕ Leitor/Transcritor</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('observacoes', 'Realizar as avaliações finais na Sala de Recursos (AEE) para evitar distração.')">➕ Prova na Sala AEE</span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <div class="action-bar no-print" id="action-bar" style="display: none;">
+                <button class="btn btn-outline" onclick="switchView('dashboard', document.querySelector('.menu-item'))">Voltar ao Painel</button>
+                <button class="btn" style="background: var(--warning); color: #000; box-shadow: 0 4px 6px rgba(245, 158, 11, 0.2);" id="btn-salvar" onclick="window.salvarPEINuvem()">☁️ Salvar PEI na Nuvem</button>
+                <button class="btn btn-success" style="padding: 14px 35px; font-size: 1.05rem;" onclick="window.gerarDocumento()">📄 Gerar PDF Oficial</button>
+            </div>
+        </section>
+    </main>
+</div> 
+
+<div id="print-view">
+    <div style="text-align: center; margin-bottom: 30px; gap: 15px; display: flex; justify-content: center; flex-wrap: wrap;" class="no-print">
+        <button class="btn btn-outline" style="background:#fff; font-weight: bold; padding: 14px 28px; font-size: 1.1rem;" onclick="window.voltarEdicao()">⬅ Retornar para Edição</button>
+        <button class="btn" style="background-color: var(--primary); padding: 14px 35px; font-size: 1.1rem;" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+    </div>
+    <div class="documento-oficial" id="conteudo-pdf"></div>
+</div>
+
+<script type="module" src="./JS/gerador_pei.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+
+        :root {
+            --gov-blue: #1351b4;
+            --gov-dark: #00427a;
+            --gov-green: #138749;
+            --bg-color: #f4f6f9;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+        }
+
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* TELA DE LOGIN */
+        #loginScreen { display: flex; justify-content: center; align-items: center; flex-grow: 1; }
+        .login-card { background: white; width: 100%; max-width: 400px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
+        .login-header { background-color: var(--gov-blue); color: white; padding: 20px; font-weight: bold; font-size: 20px; }
+        .login-body { padding: 30px; }
+        .login-input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 20px; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        .br-button { background-color: var(--gov-blue); color: white; border: none; padding: 12px; width: 100%; border-radius: 20px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .br-button:hover { background-color: var(--gov-dark); }
+        #loginError { color: #c0392b; font-size: 13px; margin-top: 10px; display: none; font-weight: bold; }
+
+        /* CABEÇALHO */
+        .br-header { background-color: white; border-top: 4px solid var(--gov-green); box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .br-header h1 { margin: 0; color: var(--gov-dark); font-size: 20px; font-weight: 700; }
+        .user-info { font-size: 14px; display: flex; align-items: center; gap: 15px; }
+        .btn-logout { background: none; border: none; color: var(--gov-blue); font-weight: bold; cursor: pointer; text-decoration: underline; }
+
+        /* LAYOUT PRINCIPAL */
+        #appScreen { display: none; padding: 20px; justify-content: center; }
+        .container { width: 100%; max-width: 1500px; display: grid; grid-template-columns: 350px 1fr; gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .card h3 { margin-top: 0; color: var(--gov-blue); border-bottom: 2px solid var(--border-color); padding-bottom: 10px; font-size: 16px; }
+        
+        label { display: block; margin: 12px 0 5px; font-weight: 600; font-size: 13px; color: #555; }
+        input[type="text"], input[type="file"], select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 5px; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        input:focus, select:focus { border-color: var(--gov-blue); outline: none; }
+
+        .btn-action { background-color: var(--gov-blue); color: white; border: none; padding: 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 15px; transition: 0.3s; }
+        .btn-action:hover { background-color: var(--gov-dark); }
+        .btn-secondary { background-color: transparent; color: var(--gov-blue); border: 2px solid var(--gov-blue); }
+        .btn-secondary:hover { background-color: #f0f4f8; }
+
+        /* ÁREA DO LEITOR DE PDF */
+        .pdf-toolbar { display: flex; gap: 10px; align-items: center; background: #f8f9fa; padding: 10px 15px; border-radius: 5px; border: 1px solid var(--border-color); margin-bottom: 10px; flex-wrap: wrap; }
+        .pdf-toolbar button { padding: 8px 12px; background: var(--gov-blue); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .pdf-toolbar button:hover { background: var(--gov-dark); }
+        .pdf-toolbar .info { font-weight: bold; font-size: 14px; margin: 0 10px; }
+
+        .preview-area { position: relative; background: #525659; padding: 20px; border-radius: 8px; height: 600px; overflow: auto; display: flex; align-items: flex-start; justify-content: center; }
+        #pdfContainer { position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.5); background: white; margin: auto; cursor: crosshair; }
+        #pdfCanvas { display: block; }
+
+        /* Carimbo Arrastável */
+        #draggableStamp { 
+            position: absolute; 
+            top: 50px; left: 50px; 
+            cursor: grab; 
+            border: 2px dashed #e74c3c; 
+            background: rgba(255, 255, 255, 0.85); 
+            z-index: 10; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2); 
+            transition: opacity 0.2s, transform 0.1s; 
+        }
+        #draggableStamp:active { cursor: grabbing; opacity: 0.7; }
+        #draggableStamp img { display: block; pointer-events: none; width: 100%; height: auto; }
+
+        .hidden { display: none !important; }
+        .save-indicator { font-size: 11px; color: var(--gov-green); float: right; margin-top: -25px; }
+        #stampCanvas { display: none; }

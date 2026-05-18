@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório de Uso do Laboratório - Almeida Sardinha</title>
+ <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+ <link rel="stylesheet" href="./CSS/relatorios.css" />
+</head>
+<body>
+  <header>
+    <h1>Gestão de Laboratório</h1>
+    <p>Escola Estadual Almeida Sardinha - Itacajá/TO</p>
+    
+    <button class="theme-toggle" onclick="toggleTheme()" title="Alternar Modo Escuro" id="themeBtn">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="container">
+    <section class="card form-side">
+      <h2>✍️ Painel de Preenchimento</h2>
+      <div class="sub">Configure a semana ou o mês e marque as aulas utilizadas. (Feriados não são marcados automaticamente)</div>
+
+      <div class="input-group">
+        <label>Unidade Escolar</label>
+        <input type="text" value="Escola Estadual Almeida Sardinha (Itacajá - TO)" readonly />
+      </div>
+
+      <div class="grid-3">
+        <div class="input-group">
+          <label for="professor">Professor(a) *</label>
+          <input type="text" id="professor" placeholder="Nome completo" required />
+        </div>
+        <div class="input-group">
+          <label for="turma">Turma *</label>
+          <input type="text" id="turma" placeholder="Ex.: 2º Ano A" required />
+        </div>
+        <div class="input-group">
+          <label for="disciplina">Disciplina</label>
+          <input type="text" id="disciplina" placeholder="Ex.: Informática" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="input-group">
+          <label for="tipoPeriodo">Tipo de Relatório</label>
+          <select id="tipoPeriodo">
+            <option value="semanal">Semanal (Segunda a Sexta)</option>
+            <option value="mensal">Mensal (Todos os dias úteis do mês)</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="dataSemana" style="color: var(--primary);">📅 Data de Referência *</label>
+          <input type="date" id="dataSemana" required style="border-color: var(--border); font-weight: 600;" />
+        </div>
+      </div>
+      
+      <div style="font-size: 12px; color: var(--text-light); margin-top: -8px; margin-bottom: 16px; padding: 10px; background: var(--input-bg); border-radius: 8px; border: 1px dashed var(--border);">
+        💡 <strong>Dica:</strong> O botão "Marcar Tudo" agora ignora os Feriados! Eles continuam na lista caso você deseje marcar manualmente uma aula de reposição. No relatório, as aulas do mesmo dia são agrupadas para economizar espaço.
+      </div>
+
+      <div class="input-group" style="margin-top: 16px;">
+        <label for="atividadeGeral">Atividade Realizada (Aplicada a todos os dias) *</label>
+        <input type="text" id="atividadeGeral" list="listaAtividades" placeholder="Selecione ou digite a atividade desenvolvida..." required />
+        <datalist id="listaAtividades">
+          <option value="Pesquisa orientada na internet">
+          <option value="Digitação e formatação de textos">
+          <option value="Uso de plataforma educacional (Alura, etc.)">
+          <option value="Atividade avaliativa (Prova online)">
+          <option value="Produção de slides e apresentações">
+          <option value="Uso de software educativo específico">
+          <option value="Uso pedagógico do laboratório (Livre)">
+        </datalist>
+      </div>
+
+      <div class="input-group">
+        <label for="observacoesGerais">Observações Gerais</label>
+        <textarea id="observacoesGerais" placeholder="Ex.: Laboratório em boas condições, ar-condicionado funcionando..."></textarea>
+      </div>
+
+      <h2 style="margin-top: 32px; border-top: 1px solid var(--border); padding-top: 24px;">🕒 Aulas Utilizadas</h2>
+      <div class="sub">Selecione as aulas ministradas no período escolhido.</div>
+
+      <div class="toolbar" style="margin-top: 0; padding-top: 0; border: none;">
+        <button class="btn btn-light" onclick="marcarTodasSemana()">Marcar Tudo (Ignora Feriados)</button>
+        <button class="btn btn-light" onclick="desmarcarTodasSemana()">Limpar Tudo</button>
+      </div>
+
+      <div id="weekGrid" class="week-grid">
+        <div style="grid-column: 1/-1; text-align: center; color: var(--text-light); padding: 20px; border: 2px dashed var(--border); border-radius: 12px;">
+          Aguardando seleção da Data de Referência...
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:0; background: transparent; border: none; box-shadow: none;">
+      <div class="sticky-wrapper">
+        <div class="card print-hide" style="margin-bottom: 16px; padding: 20px;">
+          <h2 style="margin-bottom: 0;">📄 Documento Final</h2>
+          <div class="toolbar" style="margin: 16px 0 0 0; padding: 0; border: none;">
+            <button class="btn btn-success" onclick="gerarDocumento()">Gerar Relatório</button>
+            <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir PDF</button>
+            <button class="btn btn-danger" onclick="limparTudo()">🗑️ Limpar</button>
+          </div>
+        </div>
+
+        <div id="areaDocumento">
+          <div id="documentoGerado">
+            <div class="empty-state">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              <br><strong>O documento será exibido aqui.</strong><br>
+              <span style="font-size: 14px;">Preencha os dados, defina o período e gere o relatório.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="status-toast">Dados salvos com sucesso!</div>
+
+ <script type="module" src="./JS/relatorios.js"></script>
+</body>
+</html>

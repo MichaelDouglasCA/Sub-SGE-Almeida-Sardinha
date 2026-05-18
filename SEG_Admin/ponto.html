@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ponto Digital - EE Almeida Sardinha</title>
+   <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<link rel="stylesheet" href="./CSS/ponto.css">
+    
+</head>
+<body>
+
+<div class="status-nuvem" id="cloudStatus">
+    <span style="font-size: 1.2em;">☁️</span> Conectando...
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="container">
+    <div class="header-top">
+        <div class="header-titles">
+            <h1 class="sys-title">EE ALMEIDA SARDINHA</h1>
+            <div class="sys-subtitle">Sistema Integrado de Frequência Digital</div>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" id="btnTheme">
+            🌙 Escuro
+        </button>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="mudarAba('gerar')">📄 Gerar Folha</button>
+        <button class="tab-btn" onclick="mudarAba('gerenciar')">👥 Servidores & Backup</button>
+        <button class="tab-btn" onclick="mudarAba('calendario')">📅 Calendário</button>
+        <button class="tab-btn" onclick="mudarAba('dicas')">💡 Dicas de Uso</button>
+    </div>
+
+    <div id="aba-gerar" class="panel active">
+        <div class="form-grid control-panel">
+            <div class="form-group">
+                <label>Mês/Ano de Referência:</label>
+                <input type="month" id="mesAno">
+            </div>
+            <div class="form-group">
+                <label>🔍 Buscar Servidor:</label>
+                <input type="text" id="buscaSelect" placeholder="Digite o nome..." onkeyup="atualizarSelectServidores()" style="background: var(--input-bg);">
+            </div>
+            <div class="form-group">
+                <label>Visualizar Folha Individual:</label>
+                <select id="selectServidor" style="text-transform: none;">
+                    <option value="">Aguardando conexão...</option>
+                </select>
+            </div>
+            <div class="form-group full-width" style="border-top: 1px dashed var(--border-color); padding-top: 15px; margin-top: 5px;">
+                <label style="text-align: center; color: var(--text-color);">Ações de Impressão em Lote (Gera PDF em Ordem Alfabética)</label>
+                <div class="print-group">
+                    <button class="btn btn-print-lote" onclick="imprimirTodasFolhas('todos')">🖨️ Imprimir TODOS</button>
+                    <button class="btn btn-print-lote" onclick="imprimirTodasFolhas('prof')" style="background-color: #0369a1;">🎓 Apenas Professores</button>
+                    <button class="btn btn-print-lote" onclick="imprimirTodasFolhas('admin')" style="background-color: #0f766e;">🏢 Apenas Administrativo</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="folhaPonto" style="display: none;">
+            <div class="official-header">
+                <img src="secretaria.jpg" alt="Brasão Tocantins" class="official-logo" onerror="this.style.display='none'">
+                <div class="official-texts">
+                    <h2>GOVERNO DO ESTADO DO TOCANTINS</h2>
+                    <h3>SECRETARIA DE ESTADO DA EDUCAÇÃO</h3>
+                    <h3>DIRETORIA REGIONAL DE EDUCAÇÃO</h3>
+                    <h3>ESCOLA ESTADUAL ALMEIDA SARDINHA</h3>
+                </div>
+            </div>
+
+            <h3 id="tituloFolha">LIVRO PONTO</h3>
+            
+            <div class="employee-info">
+                <div style="grid-column: span 2;"><strong>SERVIDOR(A):</strong> <span id="lblNome"></span></div>
+                <div><strong>MATRÍCULA:</strong> <span id="lblMatricula"></span></div>
+                <div><strong>CARGO:</strong> <span id="lblCargo"></span></div>
+                <div><strong>FUNÇÃO:</strong> <span id="lblFuncao"></span></div>
+                <div><strong>MÊS/ANO:</strong> <span id="lblMesAno"></span></div>
+            </div>
+
+            <table class="ponto-table">
+                <thead>
+                    <tr>
+                        <th style="width: 4%;">DIA</th>
+                        <th style="width: 8%;">ENTRADA</th>
+                        <th style="width: 8%;">SAÍDA</th>
+                        <th style="width: 46%;">ASSINATURA</th>
+                        <th style="width: 8%;">ENTRADA</th>
+                        <th style="width: 8%;">SAÍDA</th>
+                        <th style="width: 18%;">RUBRICA</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaPonto"></tbody>
+            </table>
+
+            <div class="obs-box">
+                <p style="margin: 0;"><strong>Obs e Justificativas:</strong> ___________________________________________________________________________________________________</p>
+                <p style="margin: 5px 0 0 0;">___________________________________________________________________________________________________________________________</p>
+                <div class="signatures">
+                    <div>________________________________________________<br><strong>Responsável pelo livro ponto</strong></div>
+                    <div>________________________________________________<br><strong>Chefia Imediata / Direção</strong></div>
+                </div>
+            </div>
+            <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir Apenas Esta Folha (1 Página)</button>
+        </div>
+    </div>
+
+    <div id="aba-gerenciar" class="panel">
+        <div class="form-grid">
+            <input type="hidden" id="cadId">
+            <div class="form-group full-width">
+                <label>Nome Completo:</label>
+                <input type="text" id="cadNome" placeholder="Ex: ADLUCIA PEREIRA DA SILVA">
+            </div>
+            <div class="form-group">
+                <label>Matrícula:</label>
+                <input type="text" id="cadMatricula">
+            </div>
+            <div class="form-group">
+                <label>Cargo (Padrão SEDUC):</label>
+                <select id="cadCargo">
+                    <option value="PROEB">PROEB</option>
+                    <option value="AUXILIAR - I">AUXILIAR - I</option>
+                    <option value="ASSISTENTE ADMINISTRATIVO">ASSISTENTE ADMINISTRATIVO</option>
+                    <option value="ASSISTENTE IV">ASSISTENTE IV</option>
+                    <option value="AUXSG">AUXSG</option>
+                    <option value="GUARDA NOTURNO">GUARDA NOTURNO</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Função Principal:</label>
+                <input type="text" id="cadFuncao" placeholder="Ex: COORD. DE ÁREA" list="funcoesList">
+                <datalist id="funcoesList">
+                    <option value="AHE"><option value="AMPE"><option value="CPP"><option value="COORD. DE ÁREA">
+                    <option value="DIRETOR DE UNID. ESCOLAR – DR"><option value="MAE"><option value="PROFESSOR REGENTE">
+                </datalist>
+            </div>
+            <div class="form-group">
+                <label>Tipo de Folha Exigida:</label>
+                <select id="cadTipo">
+                    <option value="Administrativo">Somente Administrativo</option>
+                    <option value="Professor">Somente Professor</option>
+                    <option value="Ambos">Ambos (Gera as duas opções)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Dia de Livre Docência (Apenas Prof):</label>
+                <select id="cadLivreDocencia">
+                    <option value="">Nenhum</option><option value="1">Segunda-feira</option>
+                    <option value="2">Terça-feira</option><option value="3">Quarta-feira</option>
+                    <option value="4">Quinta-feira</option><option value="5">Sexta-feira</option>
+                </select>
+            </div>
+            <div class="form-group full-width" style="align-items: flex-end;">
+                <button class="btn btn-save" onclick="salvarServidor()">☁️ Salvar Servidor na Nuvem</button>
+            </div>
+        </div>
+        
+        <div style="background: var(--bg-color); border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div><h4 style="margin:0; color: var(--secondary-color);">⚙️ Ferramentas de Nuvem (Backup)</h4></div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-backup" onclick="exportarBackup()">⬇️ Baixar Cópia de Segurança</button>
+                <input type="file" id="fileImport" style="display: none;" accept=".json" onchange="importarBackup(event)">
+                <button class="btn btn-backup" onclick="document.getElementById('fileImport').click()">⬆️ Restaurar Cópia</button>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <h3 style="margin: 0; color: var(--text-color); font-size: 1.1em;">Lista de Servidores</h3>
+            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <div>
+                    <input type="text" id="buscaNomeTabela" placeholder="🔍 Buscar por nome..." onkeyup="renderizarTabelaServidores()" style="width: 200px;">
+                </div>
+                <div>
+                    <label for="filtroListaTabela" style="margin-right: 5px; color: var(--text-muted); font-weight: normal;">Filtrar por Função:</label>
+                    <select id="filtroListaTabela" onchange="renderizarTabelaServidores()" style="text-transform: none;">
+                        <option value="todos">Todos</option>
+                        <option value="Professor">Apenas Professores</option>
+                        <option value="Administrativo">Apenas Administrativo</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead><tr><th>Nome (Ordem Alfabética)</th><th>Matrícula</th><th>Cargo / Função</th><th>Livre Doc.</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaListaServidores"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="aba-calendario" class="panel">
+        <button class="btn btn-import" onclick="importarCalendarioTO2026()">📥 Carregar Feriados e Sábados Letivos TO (2026) Automaticamente</button>
+        
+        <div class="calendar-nav">
+            <button onclick="mudarMesCalendario(-1)">◄ Anterior</button>
+            <h2 id="mesAnoAtual" style="margin:0; color:var(--primary-color);"></h2>
+            <button onclick="mudarMesCalendario(1)">Próximo ►</button>
+        </div>
+        <div class="calendar-grid">
+            <div class="calendar-header">DOM</div><div class="calendar-header">SEG</div><div class="calendar-header">TER</div>
+            <div class="calendar-header">QUA</div><div class="calendar-header">QUI</div><div class="calendar-header">SEX</div><div class="calendar-header">SÁB</div>
+        </div>
+        <div id="gridDias" class="calendar-grid"></div>
+
+        <div class="form-grid" id="formEventoCalendario">
+            <div class="form-group full-width" style="text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                <h3 style="margin: 0; color: var(--primary-color);">Editar Data: <span id="lblDiaSelecionado">Nenhuma data selecionada</span></h3>
+            </div>
+            <div class="form-group">
+                <label>Data Exata:</label>
+                <input type="date" id="calData" readonly style="background: var(--bg-color); cursor: not-allowed; opacity: 0.7;">
+            </div>
+            <div class="form-group">
+                <label>Descrição (Feriado/Motivo):</label>
+                <input type="text" id="calDescricao" placeholder="Ex: PONTO FACULTATIVO">
+            </div>
+            <div class="form-group">
+                <label>Ação no Ponto:</label>
+                <select id="calTipo">
+                    <option value="BLOQUEIO">🔴 Bloqueia a linha (Preenche c/ o motivo)</option>
+                    <option value="SABADO_LETIVO">🟢 Sábado Letivo (Deixa linha livre para assinar)</option>
+                    <option value="INFORMATIVO">🔵 Apenas Informativo (Não afeta o ponto)</option>
+                </select>
+            </div>
+            <div class="form-group" style="justify-content: flex-end; flex-direction: row; gap: 10px; align-items: flex-end;">
+                <button class="btn btn-delete" id="btnExcluirEvento" style="display:none;" onclick="excluirEventoCalendarioAtual()">🗑️ Limpar Dia</button>
+                <button class="btn btn-save" id="btnSalvarEvento" disabled onclick="salvarEventoCalendario()">☁️ Salvar Calendário</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="aba-dicas" class="panel">
+        <div class="help-card">
+            <h4>🖨️ Impressão e Cores (Melhoradas)</h4>
+            <p>O sistema foi ajustado para que o verde (Sábado Letivo) e o cinza (Livre Docência) saiam bem definidos e não fiquem "apagados" na hora de imprimir, funcionando perfeitamente tanto em impressoras Coloridas quanto em Preto e Branco.</p>
+        </div>
+        <div class="help-card">
+            <h4>🔵 Dias "Apenas Informativo"</h4>
+            <p>Se você colocar um dia como "Apenas Informativo" (ou usar a importação automática de 2026), essas datas aparecerão destacadas no seu calendário do sistema. Porém, na Folha de Ponto impressa, a linha ficará normal e limpa, para que o servidor possa assinar caso o dia seja útil.</p>
+        </div>
+        <div class="help-card">
+            <h4>🔴 Dias Bloqueados (Feriados e Recessos)</h4>
+            <p>Selecionando "Bloqueio", o nome do feriado (Ex: PAIXÃO DE CRISTO) aparecerá preenchido nela para todos os servidores, não permitindo assinatura.</p>
+        </div>
+        <div class="help-card">
+            <h4>🌙 Guarda Noturno (Sábados e Domingos livres)</h4>
+            <p>Se o servidor for cadastrado com o Cargo exato de <strong>"GUARDA NOTURNO"</strong>, o sistema entende que ele trabalha nos finais de semana e automaticamente deixará todos os sábados e domingos em branco (livres) para que ele possa assinar a entrada e saída.</p>
+        </div>
+    </div>
+
+</div>
+
+<script type="module" src="./JS/ponto.js"></script>
+</body>
+</html>

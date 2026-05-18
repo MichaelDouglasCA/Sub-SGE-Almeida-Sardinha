@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de PAI PRO - Almeida Sardinha</title>
+   <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+    <link rel="stylesheet" href="./CSS/gerador_pai.css">
+</head>
+<body>
+
+<datalist id="sugestoes_acoes">
+    <option value="Atendimento individualizado no contraturno">
+    <option value="Uso de jogos lúdicos e materiais manipuláveis">
+    <option value="Trabalho em pares (monitoria de alunos)">
+    <option value="Resolução guiada passo a passo de exercícios">
+    <option value="Uso de mapas mentais e resumos visuais">
+    <option value="Atividades práticas no laboratório">
+    <option value="Uso de softwares educacionais e gamificação">
+    <option value="Adequação do tempo de prova e leitura mediada">
+    <option value="Revisão de conceitos fundamentais da série anterior">
+    <option value="Produção de portfólio de atividades práticas">
+</datalist>
+
+<div class="toast" id="toast">✅ Operação realizada!</div>
+
+<div class="modal-overlay" id="draft-overlay">
+    <div class="modal-content">
+        <h2 style="color: var(--secondary); margin-top: 0; font-weight: 800; font-size: 1.8rem;">📝 Rascunho Encontrado</h2>
+        <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 1.1rem;">Encontramos um PAI que você estava editando e não foi salvo. Deseja restaurá-lo?</p>
+        <div style="display:flex; gap:15px;">
+            <button class="btn btn-outline" style="flex:1;" onclick="window.descartarRascunho()">Descartar</button>
+            <button class="btn btn-success" style="flex:1;" onclick="window.restaurarRascunho()">Restaurar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="login-overlay" style="display: flex;">
+    <div class="modal-content">
+        <h2 style="color: var(--secondary); margin-top: 0; font-weight: 800; font-size: 1.8rem;">🔐 Acesso Docente</h2>
+        <p style="color: var(--text-muted); margin-bottom: 30px; font-size: 1rem;">Faça login para sincronizar os PAIs e puxar sua matriz curricular automaticamente.</p>
+        <div class="form-group"><input type="email" id="login-email" placeholder="E-mail Institucional"></div>
+        <div class="form-group"><input type="password" id="login-senha" placeholder="Sua Senha"></div>
+        <button class="btn" style="width: 100%; margin-bottom: 15px; font-size: 1.1rem; padding: 16px;" id="btn-login">Entrar no Sistema</button>
+        <button class="btn btn-outline" style="width: 100%; border-style: dashed;" onclick="window.iniciarOffline()">Trabalhar Offline</button>
+        <span class="help-text" style="margin-top: 20px;">Dica: No modo offline seus dados ficam salvos apenas neste computador.</span>
+    </div>
+</div>
+
+<nav class="navbar no-print">
+    <h1><span>📄</span> Gerador de PAI PRO</h1>
+    <div class="nav-controls" id="user-controls" style="display: none;">
+        <div id="status-salvamento" class="save-status saved" style="display:none;">
+            <span id="status-icon">✅</span> <span id="status-text">Salvo</span>
+        </div>
+        <span id="user-email" style="font-weight: 600; color: var(--text-muted); font-size: 0.9rem; margin-left: 10px;"></span>
+        <button class="btn btn-outline" style="padding: 10px 16px; font-size: 0.85rem; border-radius: 8px;" onclick="window.toggleTheme()">🌙 Tema</button>
+        <button class="btn btn-danger" style="padding: 10px 16px; font-size: 0.85rem; border-radius: 8px;" id="btn-logout">Sair</button>
+    </div>
+</nav>
+
+<div class="app-layout" id="app-layout" style="display: none;">
+    <aside class="sidebar no-print">
+        <a class="menu-item active" onclick="switchView('dashboard', this)"><span>📊</span> Painel Geral</a>
+        <a class="menu-item" onclick="switchView('form-pai', this); window.limparFormulario(true);"><span>✨</span> Elaborar Novo PAI</a>
+        <a class="menu-item" onclick="switchView('meus-pais', this); window.carregarListaPAIs();"><span>📂</span> Meus PAIs Salvos</a>
+        <a class="menu-item" onclick="switchView('perfil', this)"><span>👤</span> Meu Perfil / Turmas</a>
+    </aside>
+
+    <main class="main-content">
+        
+        <section id="view-dashboard" class="view-section active">
+            <div class="dash-header">
+                <div class="dash-greeting">
+                    <h2 id="boas-vindas">Olá, Professor(a)! 👋</h2>
+                    <p>Módulo de Recomposição de Aprendizagem</p>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn" style="padding: 16px 24px; font-size: 1rem;" onclick="switchView('form-pai', document.querySelectorAll('.menu-item')[1]); window.limparFormulario(true);">✨ Criar Novo PAI</button>
+                </div>
+            </div>
+            
+            <div class="dash-grid">
+                <div class="stat-card">
+                    <h3 id="stat-total">0</h3>
+                    <p style="margin:0; font-weight:700; color:var(--text-muted); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px;">PAIs na Nuvem</p>
+                </div>
+                <div class="stat-card" style="border-color: var(--warning); background: #fffbeb;">
+                    <h3 id="stat-offline" style="color: var(--warning);">0</h3>
+                    <p style="margin:0; font-weight:700; color:#b45309; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px;">Salvos Localmente</p>
+                </div>
+            </div>
+            
+            <div class="alert-box alert-success">
+                <span style="font-size: 1.2rem;">💡</span> 
+                <div>
+                    <strong>Dica de Produtividade:</strong> Configure seu Perfil de Professor(a) primeiro! Suas disciplinas e turmas serão carregadas automaticamente ao iniciar um novo PAI, economizando tempo de digitação.
+                </div>
+            </div>
+        </section>
+
+        <section id="view-perfil" class="view-section">
+            <div class="card">
+                <div class="card-body">
+                    <h2 style="margin-top:0; color: var(--primary); font-weight: 800; font-size: 1.8rem;">👤 Configuração do Perfil</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 35px; font-size: 1.05rem;">Seus dados abastecem os formulários automaticamente.</p>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Seu Nome Completo</label>
+                            <input type="text" id="prof-nome-perfil" placeholder="Ex: Maria da Silva Souza">
+                            <span class="help-text">Será usado nas assinaturas do documento PDF.</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Matrícula / Vínculo</label>
+                            <input type="text" id="prof-matricula-perfil" placeholder="Ex: 1234567-8">
+                        </div>
+                        <div class="form-group">
+                            <label>Turno Principal</label>
+                            <select id="prof-turno-perfil">
+                                <option value="Matutino">Matutino</option>
+                                <option value="Vespertino">Vespertino</option>
+                                <option value="Noturno">Noturno</option>
+                                <option value="Integral">Integral</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid mt-4" style="margin-top: 20px;">
+                        <div class="form-group">
+                            <label style="font-size: 1rem; color: var(--primary); margin-bottom: 15px;">📚 Minhas Disciplinas</label>
+                            <div class="checkbox-group" id="perfil-disciplinas" style="grid-template-columns: 1fr;">
+                                <b style="font-size:0.8rem; color:var(--text-muted); margin-bottom: 8px; display:block; border-bottom: 1px solid var(--border); padding-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Base Comum / Humanas / Exatas</b>
+                                <label class="checkbox-item"><input type="checkbox" value="LÍNGUA PORTUGUESA E SUAS LITERATURAS"> L. Portuguesa / Lit.</label>
+                                <label class="checkbox-item"><input type="checkbox" value="MATEMÁTICA"> Matemática</label>
+                                <label class="checkbox-item"><input type="checkbox" value="HISTÓRIA"> História</label>
+                                <label class="checkbox-item"><input type="checkbox" value="GEOGRAFIA"> Geografia</label>
+                                <label class="checkbox-item"><input type="checkbox" value="FÍSICA"> Física</label>
+                                <label class="checkbox-item"><input type="checkbox" value="QUÍMICA"> Química</label>
+                                <label class="checkbox-item"><input type="checkbox" value="BIOLOGIA"> Biologia</label>
+                                <label class="checkbox-item"><input type="checkbox" value="FILOSOFIA"> Filosofia</label>
+                                <label class="checkbox-item"><input type="checkbox" value="SOCIOLOGIA"> Sociologia</label>
+                                <label class="checkbox-item"><input type="checkbox" value="ARTE"> Arte</label>
+                                <label class="checkbox-item"><input type="checkbox" value="EDUCAÇÃO FÍSICA"> Educação Física</label>
+                                <label class="checkbox-item"><input type="checkbox" value="LÍNGUA INGLESA"> Língua Inglesa</label>
+                                <label class="checkbox-item"><input type="checkbox" value="CIÊNCIAS"> Ciências</label>
+
+                                <b style="font-size:0.8rem; color:var(--text-muted); margin-top:25px; margin-bottom: 8px; display:block; border-bottom: 1px solid var(--border); padding-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Técnicos / Diversificada / EJA</b>
+                                <label class="checkbox-item"><input type="checkbox" value="INFORMÁTICA BÁSICA APLICADA"> Informática Básica</label>
+                                <label class="checkbox-item"><input type="checkbox" value="LÓGICA DE PROGRAMAÇÃO I"> Lógica de Programação I</label>
+                                <label class="checkbox-item"><input type="checkbox" value="GESTÃO DE NEGÓCIOS E EMPREENDEDORISMO"> Gestão e Empreend.</label>
+                                <label class="checkbox-item"><input type="checkbox" value="PROJETO DE VIDA"> Projeto de Vida</label>
+                                <label class="checkbox-item"><input type="checkbox" value="PROJETO INTEGRADOR I"> Projeto Integrador I</label>
+                                <label class="checkbox-item"><input type="checkbox" value="PROJETO INTEGRADOR II"> Projeto Integrador II</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size: 1rem; color: var(--primary); margin-bottom: 15px;">🏫 Minhas Turmas</label>
+                            <div class="checkbox-group" id="perfil-turmas" style="grid-template-columns: 1fr;">
+                                <label class="checkbox-item"><input type="checkbox" value="14.01/EMI.VESP-ANL"> 14.01 - 1ª Série (EMI)</label>
+                                <label class="checkbox-item"><input type="checkbox" value="24.01/EMI.VESP-ANL"> 24.01 - 2ª Série (EMI)</label>
+                                <label class="checkbox-item"><input type="checkbox" value="34.01/EMI.VESP-ANL"> 34.01 - 3ª Série (EMI)</label>
+                                <label class="checkbox-item"><input type="checkbox" value="92.01/EF.VESP-ANL"> 92.01 - 9º Ano</label>
+                                <label class="checkbox-item"><input type="checkbox" value="16.01/EJA.2ºSEG.NOT-SEM1"> 16.01 - EJA 2º Seg</label>
+                                <label class="checkbox-item"><input type="checkbox" value="17.01/EJA.3ºSEG.NOT-SEM1"> 17.01 - EJA 3º Seg</label>
+                                <label class="checkbox-item"><input type="checkbox" value="27.01/EJA.3ºSEG.NOT-SEM1"> 27.01 - EJA 3º Seg</label>
+                                <label class="checkbox-item"><input type="checkbox" value="115.01/NOT.IFA.EJA.ANL"> 115.01 - IFA (EJA)</label>
+                                <label class="checkbox-item"><input type="checkbox" value="115.02/NOT.IFA.EJA.ANL"> 115.02 - IFA (EJA)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-success" id="btn-salvar-perfil" style="width:100%; padding:20px; margin-top: 25px; font-size: 1.1rem;" onclick="window.salvarPerfil()">💾 Salvar Configurações</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-meus-pais" class="view-section">
+            <div class="card" style="background: transparent; box-shadow: none; border: none; padding: 0;">
+                <h2 style="margin-top:0; color: var(--primary); font-weight: 800; font-size: 1.8rem;">📂 Arquivo de PAIs</h2>
+                <div class="alert-box alert-info">
+                    <span style="font-size: 1.2rem;">💡</span> 
+                    <div><strong>Dica:</strong> Utilize a barra de pesquisa abaixo para encontrar rapidamente o PAI de um aluno específico digitando o nome dele, a turma ou a disciplina.</div>
+                </div>
+                <input type="text" id="filtro-pais" placeholder="🔍 Pesquise por nome do aluno, turma ou componente..." onkeyup="window.filtrarPAIs()" style="margin-bottom: 30px; width: 100%; padding: 20px; border-radius: var(--radius); border: 2px solid var(--border); box-shadow: var(--shadow-sm); background: var(--surface); font-size: 1.05rem;">
+                <div id="container-pais-salvos"></div>
+            </div>
+        </section>
+
+        <section id="view-form-pai" class="view-section">
+            <input type="hidden" id="id_pai_nuvem" value="">
+
+            <div class="alert-box alert-warning" style="margin-bottom: 25px;">
+                <span style="font-size: 1.2rem;">🔄</span> 
+                <div><strong>Salvamento Automático Ativo:</strong> Seus dados são rascunhados localmente para evitar perdas, mas não se esqueça de "Salvar PAI no Sistema" ao terminar.</div>
+            </div>
+
+            <details class="card" open>
+                <summary><span>👤 1. Identificação do Estudante</span></summary>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nome Completo do Estudante</label>
+                            <input type="text" id="est_nome" placeholder="Ex: João Miguel da Silva Santos" oninput="window.triggerAutoSave()">
+                            <span class="help-text">Insira o nome conforme consta no diário de classe.</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Turma / Série</label>
+                            <select id="est_turma" onchange="window.triggerAutoSave()">
+                                <option value="">Selecione a Turma...</option>
+                            </select>
+                            <input type="text" id="est_turma_manual" placeholder="Ou digite a turma manualmente... (Ex: 14.02)" style="margin-top: 12px;" oninput="window.triggerAutoSave()">
+                            <span class="help-text">Se sua turma não estiver na lista, digite no campo acima.</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Turno</label>
+                            <select id="est_turno" onchange="window.triggerAutoSave()">
+                                <option value="Matutino">Matutino</option>
+                                <option value="Vespertino">Vespertino</option>
+                                <option value="Noturno">Noturno</option>
+                                <option value="Integral">Integral</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Nome do Responsável</label>
+                            <input type="text" id="est_resp" placeholder="Nome da mãe, pai ou tutor legal" oninput="window.triggerAutoSave()">
+                        </div>
+                        <div class="form-group">
+                            <label>Contato (Telefone/WhatsApp)</label>
+                            <input type="text" id="est_contato" placeholder="Ex: (63) 99999-9999" oninput="window.triggerAutoSave()">
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="card" open>
+                <summary><span>👨‍🏫 2. Identificação do Professor Responsável</span></summary>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nome Completo do Professor(a)</label>
+                            <input type="text" id="prof_nome" placeholder="Seu nome completo" oninput="window.triggerAutoSave()">
+                        </div>
+                        <div class="form-group">
+                            <label>Componente Curricular (Gatilho)</label>
+                            <div style="display: flex; gap: 12px;">
+                                <select id="prof_comp" onchange="window.preencherAreaEMatriz(false); window.triggerAutoSave();" style="flex: 1;">
+                                    <option value="">Selecione sua disciplina...</option>
+                                </select>
+                                <button class="btn btn-outline" id="btn-recarregar-matriz" type="button" onclick="window.preencherAreaEMatriz(true)" title="Forçar recarregamento da matriz do Firebase" style="padding: 0 20px;">
+                                    <span class="spin-icon">🔄</span> Recarregar
+                                </button>
+                            </div>
+                            <span class="help-text">Ao selecionar, o sistema tentará buscar a matriz curricular na nuvem.</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Área de Conhecimento (Autopreenchido)</label>
+                            <input type="text" id="prof_area" placeholder="Ex: Ciências da Natureza / Exatas..." oninput="window.triggerAutoSave()">
+                            <span class="help-text">Preenchido automaticamente com base no componente escolhido.</span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="card" open>
+                <summary><span>🎯 3. Diagnóstico da Situação de Aprendizagem</span></summary>
+                <div class="card-body">
+                    <div class="alert-box alert-info" style="margin-top: -10px; margin-bottom: 30px;">
+                        <span style="font-size: 1.2rem;">💡</span>
+                        <div><strong>Lembrete Pedagógico:</strong> Mantenha nos campos abaixo apenas o que é essencial para a recomposição <strong>deste aluno em específico</strong>. Foque nas defasagens prioritárias detectadas nas avaliações diagnósticas.</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>3.1 – Competências Gerais (Essenciais)</label>
+                        <textarea id="diag_comp_gerais" class="auto-resize" placeholder="Ex: Pensamento Científico, Crítico e Criativo..." oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('diag_comp_gerais', 'Pensamento Científico, Crítico e Criativo')">➕ Pensamento Científico</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('diag_comp_gerais', 'Comunicação e Expressão')">➕ Comunicação</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('diag_comp_gerais', 'Autoconhecimento e Autocuidado')">➕ Autoconhecimento</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('diag_comp_gerais', 'Empatia e Cooperação')">➕ Empatia e Cooperação</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>3.2 – Competências Específicas / Dificuldades Observadas</label>
+                        <textarea id="diag_comp_esp" class="auto-resize" placeholder="Descreva quais habilidades o aluno demonstra maior dificuldade..." oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" style="background:#fef2f2; border-color:#fca5a5; color:#b91c1c;" onclick="window.inserirTexto('diag_comp_esp', 'Dificuldade crônica em interpretação e produção de textos.')">⚠️ Defasagem em Leitura</span>
+                            <span class="pill-sugestao" style="background:#fef2f2; border-color:#fca5a5; color:#b91c1c;" onclick="window.inserirTexto('diag_comp_esp', 'Déficit no domínio das operações matemáticas básicas e raciocínio lógico.')">⚠️ Defasagem Lógica/Matemática</span>
+                            <span class="pill-sugestao" style="background:#fef2f2; border-color:#fca5a5; color:#b91c1c;" onclick="window.inserirTexto('diag_comp_esp', 'Apresenta dificuldade em manter o foco e concluir atividades em sala.')">⚠️ Dificuldade de Foco</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>3.3 – Habilidades (BNCC Essenciais)</label>
+                        <textarea id="diag_hab" class="auto-resize" placeholder="Códigos alfanuméricos ou descrição da habilidade. Ex: (EM13LP01)..." oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('diag_hab', 'Identificar informações explícitas e implícitas em textos.')">➕ Identificar Informações (Leitura)</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('diag_hab', 'Resolver e elaborar problemas envolvendo operações fundamentais.')">➕ Operações Fundamentais (Matemática)</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('diag_hab', 'Analisar e compreender fenômenos naturais e processos sistêmicos.')">➕ Fenômenos Naturais (Ciências)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>3.4 – Objetos de Conhecimento (Conteúdos)</label>
+                        <textarea id="diag_obj" class="auto-resize" placeholder="Quais conteúdos serão o foco da recomposição?" oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao pill-destaque" onclick="window.inserirEstruturaObjetos()">🏗️ Inserir Template: 4 Objetos Focais</span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="card" open>
+                <summary><span>📅 4. Período e 🛠️ 5. Estratégias Pedagógicas</span></summary>
+                <div class="card-body">
+                    <div class="form-grid" style="margin-bottom: 35px;">
+                        <div class="form-group">
+                            <label>Data de Início do PAI</label>
+                            <input type="date" id="per_inicio" oninput="window.triggerAutoSave()">
+                        </div>
+                        <div class="form-group">
+                            <label>Data de Término Prevista</label>
+                            <input type="date" id="per_termino" oninput="window.triggerAutoSave()">
+                            <span class="help-text">Normalmente coincide com o fim do bimestre/semestre.</span>
+                        </div>
+                    </div>
+                    
+                    <label style="font-size: 1.05rem; color: var(--primary); margin-bottom: 8px;">Tabela de Ações e Intervenções Dinâmicas</label>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0; margin-bottom: 20px;">
+                        🖱️ <strong>Dica de uso:</strong> Dê um <strong>duplo clique</strong> dentro do campo "Ação / Estratégia" para abrir uma lista suspensa com opções prontas!
+                    </p>
+                    
+                    <table class="table-dinamica" id="tabela-estrategias">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Ação / Estratégia (Duplo clique)</th>
+                                <th style="width: 20%;">Período / Mês</th>
+                                <th style="width: 25%;">Responsável</th>
+                                <th style="width: 5%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-estrategias">
+                        </tbody>
+                    </table>
+                    <button class="btn btn-outline" style="width: 100%; border: 2px dashed var(--border); margin-top: 15px; padding: 16px;" onclick="window.adicionarLinhaEstrategia()">➕ Adicionar Nova Estratégia</button>
+                </div>
+            </details>
+
+            <details class="card">
+                <summary><span>📚 6. Recursos, 📈 7. Avaliação e 📝 8. Obs</span></summary>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>6. Recursos Didáticos e Tecnológicos</label>
+                        <textarea id="recursos_didaticos" class="auto-resize" placeholder="O que você vai usar? Ex: Listas de exercícios adaptadas, videoaulas, quadro branco..." oninput="window.triggerAutoSave()"></textarea>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('recursos_didaticos', 'Listas de exercícios niveladas e adaptadas')">➕ Listas Adaptadas</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('recursos_didaticos', 'Material dourado e jogos de tabuleiro')">➕ Jogos Lúdicos</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('recursos_didaticos', 'Videoaulas curtas e conteúdos multimídia')">➕ Videoaulas</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('recursos_didaticos', 'Uso do Laboratório de Informática / Tablets / ChromeBooks')">➕ Tecnologia/Tablets</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>7. Avaliação e Acompanhamento</label>
+                        <textarea id="avaliacao" class="auto-resize" placeholder="Como o progresso será medido?" oninput="window.triggerAutoSave()">• Instrumentos avaliativos específicos e adaptados.
+• Rendimento escolar registrado em diário de classe.
+• Reuniões com o responsável pelo estudante.
+• Comparação entre desempenho inicial e final (linha de base e resultados).</textarea>
+                        <span class="help-text">O texto acima é um padrão sugerido, mas você pode editar livremente.</span>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('avaliacao', 'Avaliação formativa contínua através de observação em sala')">➕ Avaliação Contínua</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('avaliacao', 'Priorização de avaliações práticas e seminários orais')">➕ Avaliação Prática/Oral</span>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 35px;">
+                        <label>8. Observações Adicionais (Opcional)</label>
+                        <textarea id="observacoes" class="auto-resize" placeholder="Informações extras, laudos médicos, situações específicas da realidade do aluno..." oninput="window.triggerAutoSave()"></textarea>
+                        <span class="help-text" style="margin-bottom: 8px;">Caso o aluno tenha necessidades educacionais especiais ou laudo, insira uma nota aqui.</span>
+                        <div class="sugestoes-container">
+                            <span class="pill-sugestao" onclick="window.inserirTexto('observacoes', 'Estudante necessita de tempo extra para a realização das avaliações.')">➕ Tempo Extra Prova</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('observacoes', 'Apresenta dificuldade de concentração em leituras longas e cansativas.')">➕ Dif. Concentração</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('observacoes', 'Demonstra maior facilidade com atividades visuais, artísticas e práticas.')">➕ Perfil Visual/Prático</span>
+                            <span class="pill-sugestao" onclick="window.inserirTexto('observacoes', 'Encaminhado para acompanhamento contínuo com a equipe multiprofissional (Psicologia/Assistência).')">➕ Equipe Multi</span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <div class="action-bar no-print" id="action-bar" style="display: none;">
+                <button class="btn btn-outline" onclick="switchView('dashboard', document.querySelector('.menu-item'))">Voltar ao Painel</button>
+                <button class="btn btn-outline" style="border: 2px dashed var(--border);" onclick="window.limparFormulario()">🧹 Limpar</button>
+                <button class="btn" style="background: var(--primary); color: #fff; box-shadow: var(--shadow-md);" id="btn-salvar" onclick="window.salvarPAIIntegrado()">☁️ Salvar no Sistema</button>
+                <button class="btn btn-success" style="padding: 14px 35px; font-size: 1.05rem;" onclick="window.gerarDocumento()">📄 Gerar PDF</button>
+            </div>
+        </section>
+    </main>
+</div> 
+
+<div id="print-view" style="display: none;">
+    <div style="text-align: center; margin: 30px 0; gap: 15px; display: flex; justify-content: center; flex-wrap: wrap;" class="no-print">
+        <button class="btn btn-outline" style="background:#fff; font-weight: bold; padding: 14px 28px; font-size: 1.1rem;" onclick="window.voltarEdicao()">⬅ Retornar para Edição</button>
+        <button class="btn" style="background-color: var(--secondary); padding: 14px 35px; font-size: 1.1rem;" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+    </div>
+    <div class="documento-oficial" id="conteudo-pdf"></div>
+</div>
+
+<script type="module" src="./js/gerador_pai.js"></script>
+
+</body>
+</html>

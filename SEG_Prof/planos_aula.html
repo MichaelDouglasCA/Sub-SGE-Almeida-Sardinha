@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano de Aula PRO - Almeida Sardinha</title>
+    <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+    <link rel="stylesheet" href="./CSS/planos_aula.css">
+</head>
+<body>
+
+<div class="toast" id="toast">✅ Operação realizada!</div>
+<div class="toast" id="offline-alert" style="background: var(--danger); top: 70px;">⚠️ Offline. Rascunhos salvos localmente.</div>
+
+<div class="modal-overlay" id="draft-overlay">
+    <div class="modal-content">
+        <h2 style="color: var(--secondary); margin-top: 0;">📝 Rascunho Encontrado</h2>
+        <p style="color: var(--text-muted); margin-bottom: 25px;">Encontramos um plano que você estava editando e não foi salvo. Deseja restaurá-lo?</p>
+        <div style="display:flex; gap:10px;">
+            <button class="btn btn-outline" style="flex:1;" onclick="window.descartarRascunho()">Descartar</button>
+            <button class="btn btn-success" style="flex:1;" onclick="window.restaurarRascunho()">Restaurar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="login-overlay" style="display: flex;">
+    <div class="modal-content">
+        <h2 style="color: var(--secondary); margin-top: 0; font-weight: 800;">🔐 Acesso Docente</h2>
+        <p style="color: var(--text-muted); margin-bottom: 25px;">Faça login para gerenciar suas turmas e sincronizar na nuvem.</p>
+        <div class="form-group"><input type="email" id="login-email" placeholder="E-mail Institucional ou Pessoal"></div>
+        <div class="form-group"><input type="password" id="login-senha" placeholder="Sua Senha"></div>
+        <button class="btn" style="width: 100%; margin-bottom: 12px;" id="btn-login">Entrar</button>
+        <button class="btn btn-outline" style="width: 100%; margin-bottom: 12px;" id="btn-registrar">Criar Nova Conta</button>
+        <button class="btn btn-outline" style="width: 100%; border-style: dashed;" onclick="window.iniciarOffline()">Trabalhar Offline (Salvar no PC)</button>
+    </div>
+</div>
+
+<nav class="navbar no-print">
+    <h1><span>🏫</span> Plano de Aula PRO</h1>
+    <div class="nav-controls" id="user-controls" style="display: none;">
+        <span id="user-email" style="font-weight: 600; color: var(--text-muted);"></span>
+        <button class="btn btn-outline" style="padding: 8px 12px; font-size: 13px;" onclick="window.toggleTheme()" id="btn-theme">🌙 Tema</button>
+        <button class="btn btn-danger" style="padding: 8px 12px; font-size: 13px;" id="btn-logout">Sair</button>
+    </div>
+</nav>
+
+<div class="app-layout" id="app-layout" style="display: none;">
+    <aside class="sidebar no-print">
+        <a class="menu-item active" onclick="switchView('dashboard', this)">📊 Dashboard Geral</a>
+        <a class="menu-item" onclick="switchView('form-plano', this); window.limparFormulario(true);">✨ Criar Novo Plano</a>
+        <a class="menu-item" onclick="switchView('meus-planos', this); window.carregarListaPlanos();">📂 Meus Planos Salvos</a>
+        <a class="menu-item" onclick="switchView('calendario', this)">📅 Calendário SEDUC</a>
+        <a class="menu-item" onclick="switchView('perfil', this)">👤 Meu Perfil / Turmas</a>
+        <a class="menu-item" onclick="switchView('ppp', this)">📖 Consultar PPP / Matriz</a>
+    </aside>
+
+    <main class="main-content">
+        
+        <section id="view-dashboard" class="view-section active">
+            <div class="dash-header">
+                <div class="dash-greeting">
+                    <h2 id="boas-vindas">Olá, Professor(a)! 👋</h2>
+                    <p id="boas-vindas-sub">Hoje é <span id="data-hoje"></span></p>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn btn-outline" onclick="switchView('form-plano', document.querySelectorAll('.menu-item')[1]); window.limparFormulario(true);">➕ Novo Plano</button>
+                    <button class="btn" onclick="switchView('perfil', document.querySelectorAll('.menu-item')[4])">⚙️ Minhas Turmas</button>
+                </div>
+            </div>
+            
+            <div class="dash-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">☁️</div>
+                    <div class="stat-info"><h3 id="stat-total">0</h3><p>Salvos na Nuvem</p></div>
+                </div>
+                <div class="stat-card" style="border-color: var(--warning); background: #fffbeb;">
+                    <div class="stat-icon" style="background:#fde68a;">💾</div>
+                    <div class="stat-info"><h3 id="stat-offline" style="color: #b45309;">0</h3><p style="color:#b45309;">Offline (Locais)</p></div>
+                </div>
+                <div class="stat-card" style="border-color: var(--secondary); background: #eef2ff;">
+                    <div class="stat-icon" style="background:#c7d2fe;">🏫</div>
+                    <div class="stat-info"><h3 id="stat-turmas" style="color: var(--secondary);">0</h3><p style="color:#4338ca;">Turmas Ativas</p></div>
+                </div>
+                <div class="stat-card" style="border-color: var(--success); background: #ecfdf5;">
+                    <div class="stat-icon" style="background:#a7f3d0;">📚</div>
+                    <div class="stat-info"><h3 id="stat-disciplinas" style="color: var(--success);">0</h3><p style="color:#047857;">Disciplinas</p></div>
+                </div>
+            </div>
+
+            <div class="dashboard-columns">
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3>📋 Entregas por Turma</h3>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <label style="margin: 0; font-size: 13px; color: var(--text-muted);">Mês Referência:</label>
+                            <input type="month" id="dash-mes" onchange="window.gerarDashboard()" style="width: auto; padding: 8px; border-radius: 8px; font-size: 13px;">
+                        </div>
+                    </div>
+                    <div id="lista-pendencias"></div>
+                </div>
+
+                <div class="dash-panel">
+                    <div class="dash-panel-header">
+                        <h3>⏱️ Últimos Editados</h3>
+                    </div>
+                    <div id="lista-recentes">
+                        <p style="color: var(--text-muted); font-size: 14px; text-align: center; margin-top: 20px;">Nenhum plano recente.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-calendario" class="view-section">
+            <h2 style="color: var(--primary); margin-top:0;">📘 Calendário Escolar 2026 – Tocantins (SEDUC)</h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">As datas oficiais integradas ao motor de autopreenchimento.</p>
+            
+            <div class="dash-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                <div class="stat-card" style="display: block; text-align: left; padding: 20px;">
+                    <h4 style="color: var(--secondary); margin-top:0; border-bottom:1px solid var(--border); padding-bottom:10px;">🗓️ Divisão dos Bimestres</h4>
+                    <ul style="padding-left: 20px; font-size: 14.5px; line-height: 1.8; color: var(--text-main);">
+                        <li><strong>1º Bim:</strong> 02/02 a 11/04 (46 dias)</li>
+                        <li><strong>2º Bim:</strong> 13/04 a 30/06 (54 dias)</li>
+                        <li><strong>3º Bim:</strong> 03/08 a 16/10 (53 dias)</li>
+                        <li><strong>4º Bim:</strong> 19/10 a 18/12 (47 dias)</li>
+                    </ul>
+                </div>
+                <div class="stat-card" style="display: block; text-align: left; padding: 20px;">
+                    <h4 style="color: var(--secondary); margin-top:0; border-bottom:1px solid var(--border); padding-bottom:10px;">📌 Sábados Letivos</h4>
+                    <ul style="padding-left: 20px; font-size: 14.5px; line-height: 1.8; color: var(--text-main);">
+                        <li>07/02, 11/04, 09/05</li>
+                        <li>08/08, 29/08, 19/09</li>
+                        <li>14/11, 28/11, 05/12</li>
+                    </ul>
+                </div>
+                <div class="stat-card" style="display: block; text-align: left; padding: 20px; grid-column: 1 / -1;">
+                    <h4 style="color: var(--secondary); margin-top:0; border-bottom:1px solid var(--border); padding-bottom:10px;">🎉 Feriados Nacionais e Estaduais</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 14.5px; color: var(--text-main);">
+                        <div>• 01/01 – Ano Novo</div>
+                        <div>• 17/02 – Carnaval</div>
+                        <div>• 18/03 – Autonomia do TO</div>
+                        <div>• 03/04 – Paixão de Cristo</div>
+                        <div>• 21/04 – Tiradentes</div>
+                        <div>• 01/05 – Dia do Trabalho</div>
+                        <div>• 04/06 – Corpus Christi</div>
+                        <div>• 07/09 – Independência</div>
+                        <div>• 12/10 – N. Sra. Aparecida</div>
+                        <div>• 15/10 – Dia do Professor</div>
+                        <div>• 02/11 – Finados</div>
+                        <div>• 15/11 – Proclamação Rep.</div>
+                        <div>• 20/11 – Consciência Negra</div>
+                        <div>• 25/12 – Natal</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-ppp" class="view-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="margin: 0; color: var(--primary);">📖 Projeto Político Pedagógico e Planos de Curso</h2>
+                <a href="/plano.pdf" target="_blank" class="btn btn-outline" style="padding: 8px 15px; font-size: 13px;">Abrir em Nova Guia</a>
+            </div>
+            <div class="iframe-container">
+                <div class="iframe-placeholder">[ O PDF Oficial da SEDUC será carregado aqui ]</div>
+                <iframe src="/plano.pdf" title="Visualizador PPP"></iframe>
+            </div>
+        </section>
+
+        <section id="view-perfil" class="view-section">
+            <div class="card">
+                <div class="card-body">
+                    <h2 style="margin-top:0; color: var(--primary);">👤 Configuração do Perfil Profissional</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 25px;">Seus dados são salvos na nuvem e num cache offline.</p>
+                    
+                    <div class="form-grid">
+                        <div class="form-group"><label>Seu Nome Completo</label><input type="text" id="prof-nome-perfil"></div>
+                        <div class="form-group"><label>Matrícula / Vínculo</label><input type="text" id="prof-matricula-perfil"></div>
+                        <div class="form-group"><label>Turno Principal</label>
+                            <select id="prof-turno-perfil">
+                                <option value="Matutino">Matutino</option><option value="Vespertino">Vespertino</option><option value="Noturno">Noturno</option><option value="Integral">Integral</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid mt-4">
+                        <div class="form-group">
+                            <label>📚 Minhas Disciplinas</label>
+                            <div class="checkbox-group" id="perfil-disciplinas" style="grid-template-columns: 1fr;">
+                                <b style="font-size:12px; color:var(--secondary);">Base Comum / Humanas / Exatas</b>
+                                <label class="checkbox-item"><input type="checkbox" value="LÍNGUA PORTUGUESA E SUAS LITERATURAS"> L. Portuguesa / Lit.</label>
+                                <label class="checkbox-item"><input type="checkbox" value="MATEMÁTICA"> Matemática</label>
+                                <label class="checkbox-item"><input type="checkbox" value="HISTÓRIA"> História</label>
+                                <label class="checkbox-item"><input type="checkbox" value="GEOGRAFIA"> Geografia</label>
+                                <label class="checkbox-item"><input type="checkbox" value="FÍSICA"> Física</label>
+                                <label class="checkbox-item"><input type="checkbox" value="QUÍMICA"> Química</label>
+                                <label class="checkbox-item"><input type="checkbox" value="BIOLOGIA"> Biologia</label>
+                                <label class="checkbox-item"><input type="checkbox" value="FILOSOFIA"> Filosofia</label>
+                                <label class="checkbox-item"><input type="checkbox" value="SOCIOLOGIA"> Sociologia</label>
+                                <label class="checkbox-item"><input type="checkbox" value="ARTE"> Arte</label>
+                                <label class="checkbox-item"><input type="checkbox" value="EDUCAÇÃO FÍSICA"> Educação Física</label>
+                                <label class="checkbox-item"><input type="checkbox" value="LÍNGUA INGLESA"> Língua Inglesa</label>
+                                <label class="checkbox-item"><input type="checkbox" value="CIÊNCIAS"> Ciências</label>
+
+                                <b style="font-size:12px; color:var(--secondary); margin-top:15px; display:block;">Técnico em Informática (EMI)</b>
+                                <label class="checkbox-item"><input type="checkbox" value="INFORMÁTICA BÁSICA APLICADA"> Informática Básica</label>
+                                <label class="checkbox-item"><input type="checkbox" value="ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES"> Arquit. Computadores</label>
+                                <label class="checkbox-item"><input type="checkbox" value="LINGUAGEM PARA DESENVOLVIMENTO WEB I"> Desenv. Web I</label>
+                                <label class="checkbox-item"><input type="checkbox" value="LINGUAGEM PARA DESENVOLVIMENTO WEB II"> Desenv. Web II</label>
+                                <label class="checkbox-item"><input type="checkbox" value="INTRODUÇÃO A REDES DE COMPUTADORES"> Intro. Redes</label>
+                                <label class="checkbox-item"><input type="checkbox" value="REDES DE COMPUTADORES"> Redes de Computadores</label>
+                                <label class="checkbox-item"><input type="checkbox" value="INTRODUÇÃO À ALGORITIMOS"> Intro. Algoritmos</label>
+                                <label class="checkbox-item"><input type="checkbox" value="LÓGICA DE PROGRAMAÇÃO I"> Lógica de Programação I</label>
+                                <label class="checkbox-item"><input type="checkbox" value="MONTAGEM E MANUTENÇÃO DE COMPUTADORES."> Montagem/Manutenção</label>
+                                <label class="checkbox-item"><input type="checkbox" value="SISTEMAS OPERACIONAIS"> Sistemas Operacionais</label>
+                                <label class="checkbox-item"><input type="checkbox" value="BANCO DE DADOS"> Banco de Dados</label>
+
+                                <b style="font-size:12px; color:var(--secondary); margin-top:15px; display:block;">Técnico em Agronegócios (EMI)</b>
+                                <label class="checkbox-item"><input type="checkbox" value="GESTÃO DE NEGÓCIOS E EMPREENDEDORISMO"> Gestão e Empreend.</label>
+                                <label class="checkbox-item"><input type="checkbox" value="MARKENTING RURAL"> Marketing Rural</label>
+                                <label class="checkbox-item"><input type="checkbox" value="CADEIA PRODUTIVA ANIMAL"> Cadeia Produtiva Animal</label>
+                                <label class="checkbox-item"><input type="checkbox" value="LOGÍSTICA E DISTRIBUIÇÃO"> Logística e Distribuição</label>
+                                <label class="checkbox-item"><input type="checkbox" value="GESTÃO DE EMPRESAS RURAIS"> Gestão de Empresas RURAIS</label>
+                                
+                                <b style="font-size:12px; color:var(--secondary); margin-top:15px; display:block;">Diversificada / EJA</b>
+                                <label class="checkbox-item"><input type="checkbox" value="PROJETO DE VIDA"> Projeto de Vida</label>
+                                <label class="checkbox-item"><input type="checkbox" value="PROJETO INTEGRADOR I"> Projeto Integrador I</label>
+                                <label class="checkbox-item"><input type="checkbox" value="PROJETO INTEGRADOR II"> Projeto Integrador II</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>🏫 Minhas Turmas</label>
+                            <div class="checkbox-group" id="perfil-turmas" style="grid-template-columns: 1fr;">
+                                <label class="checkbox-item"><input type="checkbox" value="14.01/EMI.VESP-ANL"> 14.01 - 1ª Série (EMI)</label>
+                                <label class="checkbox-item"><input type="checkbox" value="24.01/EMI.VESP-ANL"> 24.01 - 2ª Série (EMI)</label>
+                                <label class="checkbox-item"><input type="checkbox" value="34.01/EMI.VESP-ANL"> 34.01 - 3ª Série (EMI)</label>
+                                <label class="checkbox-item"><input type="checkbox" value="92.01/EF.VESP-ANL"> 92.01 - 9º Ano</label>
+                                <label class="checkbox-item"><input type="checkbox" value="16.01/EJA.2ºSEG.NOT-SEM1"> 16.01 - EJA 2º Seg</label>
+                                <label class="checkbox-item"><input type="checkbox" value="17.01/EJA.3ºSEG.NOT-SEM1"> 17.01 - EJA 3º Seg</label>
+                                <label class="checkbox-item"><input type="checkbox" value="27.01/EJA.3ºSEG.NOT-SEM1"> 27.01 - EJA 3º Seg</label>
+                                <label class="checkbox-item"><input type="checkbox" value="115.01/NOT.IFA.EJA.ANL"> 115.01 - IFA (EJA)</label>
+                                <label class="checkbox-item"><input type="checkbox" value="115.02/NOT.IFA.EJA.ANL"> 115.02 - IFA (EJA)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-success" id="btn-salvar-perfil" style="width:100%; padding:16px;" onclick="window.salvarPerfil()">💾 Salvar Configurações</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-meus-planos" class="view-section">
+            <div class="card" style="background: transparent; box-shadow: none; border: none; padding: 0;">
+                <h2 class="card-title" style="border:none;">📂 Meu Arquivo de Planos</h2>
+                <input type="text" id="filtro-planos" class="search-bar" placeholder="🔍 Pesquise por disciplina, turma, ou mês..." onkeyup="window.filtrarPlanos()">
+                <div id="container-planos-salvos"></div>
+            </div>
+        </section>
+
+        <section id="view-form-plano" class="view-section">
+            <input type="hidden" id="id_plano_nuvem" value="">
+            
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span class="progress-text">Preenchimento:</span>
+                <span class="progress-text" id="progress-percent">0%</span>
+            </div>
+            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+
+            <details class="card" open>
+                <summary><span>🏷️ 1. Identificação Básica e Tipo de Documento</span></summary>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Turma (Passo 1)</label>
+                            <select id="turma" onchange="window.atualizarDisciplinas(); window.triggerAutoSave();" style="border-color: var(--secondary); border-width: 2px;">
+                                <option value="">Selecione a Turma...</option>
+                                <optgroup label="Médio Regular e Fundamental">
+                                    <option value="14.01/EMI.VESP-ANL">14.01/EMI.VESP-ANL - 1ª SÉRIE</option>
+                                    <option value="24.01/EMI.VESP-ANL">24.01/EMI.VESP-ANL - 2ª SÉRIE</option>
+                                    <option value="34.01/EMI.VESP-ANL">34.01/EMI.VESP-ANL - 3ª SÉRIE</option>
+                                    <option value="92.01/EF.VESP-ANL">92.01/EF.VESP-ANL - 9º ANO</option>
+                                </optgroup>
+                                <optgroup label="Educação de Jovens e Adultos (EJA)">
+                                    <option value="16.01/EJA.2ºSEG.NOT-SEM1">16.01/EJA.2ºSEG.NOT-SEM1 - 2º SEG</option>
+                                    <option value="17.01/EJA.3ºSEG.NOT-SEM1">17.01/EJA.3ºSEG.NOT-SEM1 - 3º SEG</option>
+                                    <option value="27.01/EJA.3ºSEG.NOT-SEM1">27.01/EJA.3ºSEG.NOT-SEM1 - 3º SEG</option>
+                                    <option value="115.01/NOT.IFA.EJA.ANL">115.01/NOT.IFA.EJA.ANL - IFA</option>
+                                    <option value="115.02/NOT.IFA.EJA.ANL">115.02/NOT.IFA.EJA.ANL - IFA</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Componente Curricular (Passo 2)</label>
+                            <select id="componente" onchange="window.preencherDadosCurriculares(); window.validarTipoPlano(); window.triggerAutoSave();" disabled>
+                                <option value="">Aguardando turma...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Tipo de Documento</label>
+                            <select id="tipo_plano" onchange="window.triggerAutoSave();" style="background-color: #eef2ff; border-color: var(--secondary);">
+                                <option value="Plano Mensal" selected>Plano Mensal</option>
+                                <option value="Plano Semanal">Plano Semanal</option>
+                                <option value="Plano Bimestral">Plano Bimestral</option>
+                                <option value="Plano Semestral">Plano Semestral</option>
+                                <option value="Plano de Aula">Plano de Aula Diário</option>
+                                <option value="Plano de Curso" id="opt-plano-curso" disabled title="Bloqueado: Apenas para Matérias Técnicas EMI">Plano de Curso (Técnico EMI)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Mês / Ano Referência</label>
+                            <input type="month" id="mes_referencia" oninput="window.triggerAutoSave()">
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="card" open>
+                <summary><span>🎯 2. Base Curricular e Objetivos (BNCC)</span></summary>
+                <div class="card-body">
+                    <div class="alert-box alert-warning">
+                        💡 Se uma disciplina não possuir dados salvos na nuvem, o sistema colocará uma tag de aviso. Substitua-a digitando as habilidades corretas conforme o PPP.
+                    </div>
+                    <div class="form-group">
+                        <label>Competências Gerais da BNCC</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="1.Conhecimento" onchange="window.triggerAutoSave()"> 1. Conhecimento</label>
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="2.Pensamento Científico, Crítico e Criativo" onchange="window.triggerAutoSave()"> 2. Pensamento Científico</label>
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="3.Repertório Cultural" onchange="window.triggerAutoSave()"> 3. Repertório Cultural</label>
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="4.Comunicação" onchange="window.triggerAutoSave()"> 4. Comunicação</label>
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="5.Cultura Digital" onchange="window.triggerAutoSave()"> 5. Cultura Digital</label>
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="6.Trabalho e Projeto de Vida" onchange="window.triggerAutoSave()"> 6. Projeto de Vida</label>
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="7.Argumentação" onchange="window.triggerAutoSave()"> 7. Argumentação</label>
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="8.Autoconhecimento e Autocuidado" onchange="window.triggerAutoSave()"> 8. Autoconhecimento</label>
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="9.Empatia e Cooperação" onchange="window.triggerAutoSave()"> 9. Empatia e Cooperação</label>
+                            <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="10.Responsabilidade e Cidadania" onchange="window.triggerAutoSave()"> 10. Responsab. Cidadã</label>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Unidade Temática / Campos de Atuação</label><textarea id="unidade_tematica" oninput="window.triggerAutoSave()" style="min-height: 80px;"></textarea></div>
+                    <div class="form-group"><label>Competências Específicas</label><textarea id="comp_especificas" oninput="window.triggerAutoSave()" style="min-height: 100px;"></textarea></div>
+                    <div class="form-group"><label>Habilidades a Desenvolver</label><textarea id="habilidades" oninput="window.triggerAutoSave()"></textarea></div>
+                    <div class="form-group"><label>Objetos de Conhecimento e Bases Tecnológicas</label><textarea id="objetos_conhecimento" oninput="window.triggerAutoSave()"></textarea></div>
+                </div>
+            </details>
+
+            <details class="card" open>
+                <summary><span>📅 3. Metodologias e Cronograma Inteligente</span></summary>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Práticas de Laboratório / Metodologias</label>
+                        <textarea id="metodologia_geral" placeholder="Descreva as metodologias de ensino para as aulas presenciais..." oninput="window.triggerAutoSave()"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Recursos Didáticos e Tecnológicos</label>
+                        <textarea id="recursos" placeholder="Ex: Quadro branco, pincel, Datashow, Laboratório de Informática..." oninput="window.triggerAutoSave()"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; flex-wrap:wrap; gap:10px;">
+                            <label style="margin: 0; color: var(--secondary); font-size:15px;">Listagem de Aulas <span id="contador-aulas" style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 20px; font-size: 12px; margin-left: 5px;">0</span></label>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button class="btn btn-outline" style="padding: 8px 14px; font-size: 13px;" onclick="window.copiarPromptAulas()">📋 Copiar Prompt IA</button>
+                                <button class="btn btn-outline" style="padding: 8px 14px; font-size: 13px;" onclick="window.limparCronograma()">🧹 Limpar</button>
+                                <button class="btn btn-success" style="padding: 8px 14px; font-size: 13px;" onclick="window.gerarAulasDoMes()">⚡ Autopreencher Pela Grade</button>
+                            </div>
+                        </div>
+                        <div id="aulas-container"></div>
+                        <div style="display:flex; gap:10px; margin-top: 15px;">
+                            <button class="btn btn-outline" style="flex:1; border-style:dashed;" onclick="window.adicionarAula()">➕ Adicionar Linha</button>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="card">
+                <summary><span>📝 4. Avaliação e Fechamento</span></summary>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Processo de Avaliação (Distribuição de Pontos)</label>
+                        <table class="avaliacao-table-ui">
+                            <thead>
+                                <tr><th>ETAPAS</th><th style="width: 100px;">VALOR</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Avaliações ou simulados</td><td style="text-align: center;">4,0</td></tr>
+                                <tr><td>Trabalhos, Debates, Pesquisas, Relatórios e/ou Seminários</td><td style="text-align: center;">2,0</td></tr>
+                                <tr><td>Teste 1</td><td style="text-align: center;">1,5</td></tr>
+                                <tr><td>Teste 2</td><td style="text-align: center;">1,5</td></tr>
+                                <tr><td>Assiduidade, Material Didático</td><td style="text-align: center;">1,0</td></tr>
+                            </tbody>
+                        </table>
+                        <textarea id="avaliacao_geral" style="min-height: 60px; margin-top: 10px;" placeholder="Observações adicionais sobre o processo de avaliação (opcional)..." oninput="window.triggerAutoSave()"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px;">
+                            <label style="margin: 0;">Referências Bibliográficas / Links</label>
+                            <div>
+                                <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="document.getElementById('referencias').value=''; window.triggerAutoSave();">🧹 Limpar</button>
+                                <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="window.restaurarReferencias(); window.triggerAutoSave();">🔄 Padrão ABNT</button>
+                            </div>
+                        </div>
+                        <textarea id="referencias" oninput="window.triggerAutoSave()" style="min-height: 380px; font-size: 13.5px;"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Habilidades SAETO / Outros</label>
+                        <textarea id="habilidades_saeto" placeholder="Colocar descritores e habilidades do SAETO que serão desenvolvidas no período do plano..." oninput="window.triggerAutoSave()" style="min-height: 80px;"></textarea>
+                    </div>
+                    <div class="form-group"><label>Observações Adicionais</label><textarea id="observacoes" placeholder="Adequações para alunos da educação especial, notas de recesso..." oninput="window.triggerAutoSave()" style="min-height: 80px;"></textarea></div>
+                </div>
+            </details>
+
+            <div class="action-bar no-print" id="action-bar" style="display: none;">
+                <button class="btn btn-outline" onclick="switchView('dashboard', document.querySelector('.menu-item'))">Voltar</button>
+                <button class="btn" style="background: var(--warning); color: #000;" id="btn-salvar" onclick="window.salvarPlanoIntegrado()">☁️ Salvar na Nuvem</button>
+                <button class="btn btn-success" onclick="window.gerarPlano()">📄 Gerar PDF Final</button>
+            </div>
+        </section>
+    </main>
+</div> 
+
+<div id="resultado-wrapper">
+    <div style="text-align: center; margin-bottom: 25px; gap: 15px; display: flex; justify-content: center; flex-wrap: wrap;" class="no-print">
+        <button class="btn btn-outline" style="background:#fff; font-weight: bold;" onclick="window.voltarEdicao()">⬅ Retornar para Edição</button>
+        <button class="btn" style="background-color: var(--primary);" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+    </div>
+    <div id="conteudo-gerado" class="documento-oficial"></div>
+</div>
+
+
+<script type="module" src="./JS/planos_aula.js"></script>
+</body>
+</html>

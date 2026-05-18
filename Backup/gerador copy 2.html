@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano de Aula PRO - Almeida Sardinha</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #0f172a; --secondary-color: #3b82f6; --accent-color: #2563eb;
+            --bg-color: #f1f5f9; --card-bg: #ffffff; --text-main: #334155; --text-muted: #64748b;
+            --border-color: #e2e8f0; --input-bg: #f8fafc; --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+            --anp-bg: #fef2f2; --anp-border: #fca5a5;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1); --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode {
+            --primary-color: #93c5fd; --secondary-color: #3b82f6; --bg-color: #0f172a;
+            --card-bg: #1e293b; --text-main: #f8fafc; --text-muted: #94a3b8;
+            --border-color: #334155; --input-bg: #0f172a; --anp-bg: #450a0a; --anp-border: #7f1d1d;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 0; transition: background 0.3s, color 0.3s; padding-bottom: 90px; }
+        
+        .header-top { background: var(--primary-color); color: #fff; padding: 15px 20px; box-shadow: var(--shadow-md); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center;}
+        .header-top h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 12px; font-weight: 600;}
+        .user-controls { display: flex; align-items: center; gap: 15px; font-size: 14px; }
+        
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .card { background: var(--card-bg); padding: 35px; border-radius: 16px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); margin-bottom: 30px; transition: all 0.3s ease; }
+        .card:hover { box-shadow: var(--shadow-md); }
+        .card-title { font-size: 1.35rem; color: var(--secondary-color); border-bottom: 2px solid var(--border-color); padding-bottom: 12px; margin-top: 0; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;}
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .full-width { grid-column: span 2; }
+        .form-group { margin-bottom: 20px; position: relative;}
+        label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; color: var(--text-main); }
+        input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="month"], textarea, select { width: 100%; padding: 14px; border: 1.5px solid var(--border-color); border-radius: 10px; box-sizing: border-box; font-family: inherit; font-size: 14.5px; background-color: var(--input-bg); color: var(--text-main); transition: all 0.2s; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 4px rgba(59,130,246,0.15); background: var(--card-bg); }
+        select:disabled { opacity: 0.6; cursor: not-allowed; background-color: #e2e8f0; }
+        textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+        
+        .checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; background: var(--input-bg); padding: 20px; border-radius: 12px; border: 1.5px solid var(--border-color); }
+        .checkbox-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14.5px; user-select: none;}
+        .checkbox-item input { width: 18px; height: 18px; accent-color: var(--accent-color); cursor: pointer;}
+
+        .dynamic-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; background: var(--input-bg); padding: 14px; border: 1.5px dashed var(--border-color); border-radius: 10px; transition: 0.2s;}
+        .dynamic-row.is-anp { background-color: var(--anp-bg); border-color: var(--danger); border-width: 2px;}
+        .dynamic-row:hover { border-color: var(--secondary-color); }
+        .dynamic-row input[type="text"] { flex-grow: 1; }
+        .dynamic-row select { padding: 12px; }
+
+        .btn { background-color: var(--secondary-color); color: white; border: none; padding: 12px 24px; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 600; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+        .btn:hover { background-color: var(--accent-color); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-outline { background-color: transparent; border: 1.5px solid var(--border-color); color: var(--text-main); }
+        .btn-outline:hover { background-color: var(--border-color); box-shadow: none; transform: translateY(-1px);}
+        .btn-danger { background-color: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; padding: 12px; }
+        .btn-danger:hover { background-color: var(--danger); color: white; }
+        .btn-green { background-color: #10b981; color: white;}
+        .btn-green:hover { background-color: #059669; }
+
+        .action-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card-bg); border-top: 1px solid var(--border-color); padding: 18px 20px; display: flex; justify-content: center; gap: 20px; box-shadow: 0 -4px 15px rgba(0,0,0,0.05); z-index: 100; box-sizing: border-box;}
+        
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-content { background: var(--card-bg); padding: 35px; border-radius: 16px; width: 90%; max-width: 650px; border: 1px solid var(--border-color); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        
+        .login-box { max-width: 400px; text-align: center; }
+        .login-box h2 { margin-top: 0; color: var(--primary-color); }
+        .login-box p { color: var(--text-muted); margin-bottom: 25px; }
+
+        .plan-item { display: flex; justify-content: space-between; align-items: center; padding: 18px; border-bottom: 1px solid var(--border-color); background: var(--input-bg); margin-bottom: 10px; border-radius: 10px; }
+        .plan-info strong { display: block; color: var(--text-main); font-size: 16px; margin-bottom: 4px;}
+        .plan-info span { font-size: 13px; color: var(--text-muted); }
+
+        /* ========================================= */
+        /* ÁREA DE RESULTADO (MODO PDF / IMPRESSÃO)  */
+        /* ========================================= */
+        #resultado-wrapper { display: none; background: #cbd5e1; padding: 40px 20px; min-height: 100vh; }
+        body.dark-mode #resultado-wrapper { background: #0f172a; }
+        
+        .documento-oficial { 
+            font-family: 'Arial', sans-serif; /* Fonte limpa e oficial */
+            color: #000; 
+            line-height: 1.6; 
+            font-size: 11pt; 
+            background: #fff; 
+            padding: 2cm 2.5cm; 
+            border-radius: 8px; 
+            max-width: 21cm; /* Tamanho A4 */
+            margin: 0 auto; 
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); 
+            box-sizing: border-box; 
+            min-height: 29.7cm; 
+        }
+        
+        .doc-header { display: flex; align-items: center; gap: 20px; margin-bottom: 25px; border-bottom: 3px solid #1e293b; padding-bottom: 15px; }
+        .doc-logo { width: 80px; height: auto; }
+        .doc-header-text { font-size: 9.5pt; text-transform: uppercase; text-align: center; flex-grow: 1; color: #1e293b;}
+        .doc-header-text strong { font-size: 11pt; color: #000;}
+        .doc-header-text span { font-size: 8pt; display: block; margin-top: 5px; color: #475569; }
+        
+        .doc-meta { margin-bottom: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; background: #f8fafc; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px;}
+        .doc-meta p { margin: 0; font-size: 11pt; }
+        
+        .table-plano { width: 100%; border-collapse: collapse; margin-bottom: 25px; page-break-inside: auto; border: 1px solid #94a3b8; }
+        .table-plano tr { page-break-inside: avoid; page-break-after: auto; }
+        .table-plano th, .table-plano td { border: 1px solid #cbd5e1; padding: 12px 15px; text-align: left; vertical-align: top; }
+        
+        /* Cores de Destaque da Tabela para Impressão */
+        .table-plano .secao-titulo { 
+            background-color: #f1f5f9; 
+            font-weight: bold; 
+            color: #0f172a; 
+            text-transform: uppercase; 
+            font-size: 10pt; 
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        
+        .lista-competencias { margin: 5px 0 5px 25px; padding: 0; }
+        .lista-competencias li { margin-bottom: 8px; text-align: justify; }
+        
+        .cronograma-texto { margin-top: 10px; }
+        .cronograma-texto p { margin: 8px 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; display: flex; flex-direction: column;}
+        .cronograma-texto p:last-child { border-bottom: none; }
+        .data-hora-badge { font-weight: bold; color: #1e293b; font-size: 10.5pt; margin-bottom: 3px; }
+        
+        .anp-highlight { font-weight: bold; color: #b91c1c; background-color: #fee2e2; padding: 3px 8px; border-radius: 4px; font-size: 9.5pt; display: inline-block; border: 1px solid #fca5a5; margin-bottom: 5px;}
+        
+        .assinaturas { display: flex; justify-content: space-between; margin-top: 70px; text-align: center; page-break-inside: avoid; gap: 40px; }
+        .assinatura-linha { border-top: 1px solid #000; width: 100%; padding-top: 8px; font-size: 11pt; font-weight: bold; color: #1e293b;}
+        .assinatura-linha span { display: block; font-weight: normal; font-size: 9pt; color: #475569; margin-top: 3px;}
+        
+        .toast-notificacao { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--success); color: white; padding: 16px 30px; border-radius: 50px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); font-weight: 600; z-index: 1000; display: none; animation: slideDown 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; text-align: center;}
+        @keyframes slideDown { from { transform: translate(-50%, -150%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+        /* ========================================= */
+        /* REGRAS DE IMPRESSÃO (CTRL+P)              */
+        /* ========================================= */
+        @media print {
+            @page { size: A4; margin: 1cm 1.5cm; }
+            body { background: #fff; padding: 0; color: #000; }
+            
+            /* Força a impressora a imprimir as cores de fundo perfeitamente */
+            * { -webkit-print-color-adjust: exact !important; color-adjust: exact !important; print-color-adjust: exact !important; }
+            
+            .no-print, #form-wrapper, .header-top, .action-bar, #login-overlay { display: none !important; }
+            #resultado-wrapper { display: block; background: #fff; padding: 0; min-height: 0; }
+            
+            .documento-oficial { padding: 0; box-shadow: none; max-width: 100%; border-radius: 0; }
+            
+            /* Ajustes finos para a folha */
+            .doc-meta { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; }
+            .table-plano .secao-titulo { background-color: #e2e8f0 !important; color: #000 !important; }
+            .anp-highlight { background-color: #fee2e2 !important; color: #991b1b !important; border-color: #fca5a5 !important;}
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-notificacao" id="toast">✅ Operação realizada!</div>
+
+<div class="modal-overlay" id="login-overlay" style="display: flex;">
+    <div class="modal-content login-box">
+        <h2>🔐 Acesso ao Sistema</h2>
+        <p>Faça login para salvar e gerenciar seus planos de aula na nuvem.</p>
+        <div class="form-group">
+            <input type="email" id="login-email" placeholder="Seu E-mail">
+        </div>
+        <div class="form-group">
+            <input type="password" id="login-senha" placeholder="Sua Senha">
+        </div>
+        <button class="btn" style="width: 100%; margin-bottom: 10px;" id="btn-login">Entrar</button>
+        <button class="btn btn-outline" style="width: 100%;" id="btn-registrar">Criar Conta</button>
+    </div>
+</div>
+
+<div class="header-top no-print">
+    <h1><span>🏫</span> Plano de Aula PRO</h1>
+    <div class="user-controls" id="user-controls" style="display: none;">
+        <span id="user-email">usuario@email.com</span>
+        <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" id="btn-logout">Sair</button>
+    </div>
+</div>
+
+<div class="container" id="form-wrapper">
+    <div style="display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 25px;">
+        <button class="btn btn-outline" onclick="window.limparFormulario()">✨ Novo / Limpar Tudo</button>
+        <button class="btn btn-outline" onclick="window.abrirModalCarregar()">📂 Meus Rascunhos (Nuvem)</button>
+        <button class="btn btn-outline" onclick="window.toggleTheme()" id="btn-theme">🌙 Tema Escuro</button>
+    </div>
+
+    <input type="hidden" id="id_plano_nuvem" value="">
+
+    <div class="card">
+        <h2 class="card-title">📚 1. Identificação da Turma e Componente</h2>
+        <div class="form-grid">
+            <div class="form-group"><label>Professor(a)</label><input type="text" id="professor" placeholder="Nome completo do docente"></div>
+            
+            <div class="form-group">
+                <label>Turma (Passo 1)</label>
+                <select id="turma" onchange="window.atualizarDisciplinas()" style="border-color: var(--secondary-color); border-width: 2px;">
+                    <option value="">Selecione a Turma primeiro...</option>
+                    <option value="14.01/EMI.VESP-ANL">14.01/EMI.VESP-ANL - 1ª SÉRIE-IN</option>
+                    <option value="24.01/EMI.VESP-ANL">24.01/EMI.VESP-ANL - TEC. INFORMÁTICA - 2ª SÉRIE</option>
+                    <option value="34.01/EMI.VESP-ANL">34.01/EMI.VESP-ANL - TEC. AGRONEGÓCIO - 3ª SÉRIE</option>
+                    <option value="92.01/EF.VESP-ANL">92.01/EF.VESP-ANL - 9º ANO</option>
+                    <option value="1111.01/JA.MAT-ANL">1111.01/JA.MAT-ANL - MODELO 11</option>
+                    <option value="1111.02/JA.MAT-ANL">1111.02/JA.MAT-ANL - MODELO 11</option>
+                    <option value="16.01/EJA.2ºSEG.NOT-SEM1">16.01/EJA.2ºSEG.NOT-SEM1 - 1º PERÍODO</option>
+                    <option value="17.01/EJA.3ºSEG.NOT-SEM1">17.01/EJA.3ºSEG.NOT-SEM1 - 1º PERÍODO</option>
+                    <option value="27.01/EJA.3ºSEG.NOT-SEM1">27.01/EJA.3ºSEG.NOT-SEM1 - 2º PERÍODO</option>
+                    <option value="115.01/NOT.IFA.EJA.ANL">115.01/NOT.IFA.EJA.ANL - P.I. - NOT</option>
+                    <option value="115.02/NOT.IFA.EJA.ANL">115.02/NOT.IFA.EJA.ANL - P.I. - NOT</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Componente Curricular (Passo 2)</label>
+                <select id="componente" onchange="window.preencherDadosCurriculares()" disabled>
+                    <option value="">Aguardando seleção da turma...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Mês / Ano Referência</label>
+                <input type="month" id="mes_referencia">
+            </div>
+            <div class="form-group full-width">
+                <label>Periodicidade</label>
+                <select id="periodicidade">
+                    <option value="Semanal">Semanal</option><option value="Quinzenal">Quinzenal</option>
+                    <option value="Mensal" selected>Mensal</option><option value="Bimestral">Bimestral</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">🎯 2. Base Curricular e Objetivos</h2>
+        <div class="form-group">
+            <label>Competências Gerais (BNCC)</label>
+            <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="1.Conhecimento"> 1. Conhecimento</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="2.Pensamento Científico, Crítico e Criativo"> 2. Pensamento Científico</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="3.Repertório Cultural"> 3. Repertório Cultural</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="4.Comunicação"> 4. Comunicação</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="5.Cultura Digital"> 5. Cultura Digital</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="6.Trabalho e Projeto de Vida"> 6. Projeto de Vida</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="7.Argumentação"> 7. Argumentação</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="8.Autoconhecimento e Autocuidado"> 8. Autoconhecimento</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="9.Empatia e Cooperação"> 9. Empatia</label>
+                <label class="checkbox-item"><input type="checkbox" name="comp_geral" value="10.Responsabilidade e Cidadania"> 10. Responsabilidade</label>
+            </div>
+        </div>
+        <div class="form-group"><label>Competências Específicas</label><textarea id="comp_especificas" placeholder="Aguardando conexão com banco de dados..."></textarea></div>
+        <div class="form-group"><label>Unidade Temática / Campos de Atuação</label><textarea id="unidade_tematica" placeholder="Aguardando conexão com banco de dados..."></textarea></div>
+        <div class="form-group"><label>Habilidades</label><textarea id="habilidades" placeholder="Aguardando conexão com banco de dados..."></textarea></div>
+        <div class="form-group"><label>Objetos de Conhecimento e Bases Tecnológicas</label><textarea id="objetos_conhecimento" placeholder="Aguardando conexão com banco de dados..."></textarea></div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">⚙️ 3. Metodologias e Cronograma</h2>
+        <div class="form-group">
+            <label>Metodologia e Práticas</label>
+            <textarea id="metodologia_geral" placeholder="Descreva os métodos gerais..."></textarea>
+        </div>
+        <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px;">
+                <label style="margin: 0; color: var(--danger); font-weight: bold;">Cronograma Inteligente</label>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-outline" style="padding: 6px 12px; font-size: 13px;" onclick="window.limparCronograma()">🧹 Limpar Lista</button>
+                    <button class="btn btn-green btn" style="padding: 6px 12px; font-size: 13px;" onclick="window.gerarAulasDoMes()">📅 Autopreencher Mês</button>
+                </div>
+            </div>
+            <div id="aulas-container"></div>
+            <button class="btn btn-outline" style="margin-top: 10px;" onclick="window.adicionarAula()">➕ Adicionar Linha Manual</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">📝 4. Recursos e Avaliação</h2>
+        <div class="form-group">
+            <label>Recursos Didáticos e Tecnológicos</label>
+            <textarea id="recursos"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Avaliação e Distribuição de Pontos</label>
+            <textarea id="avaliacao_geral" style="min-height: 140px;">A avaliação será formativa e processual.
+
+Critérios adotados:
+• Participação em debates, seminários e entrega de relatórios: 2,0 pontos.
+• Avaliação Escrita / Teste 1: 1,5 pontos.
+• Avaliação Escrita / Teste 2: 1,5 pontos.
+• Simulado Institucional: 4,0 pontos.
+• Assiduidade e Organização do Material Didático: 1,0 ponto.</textarea>
+        </div>
+        <div class="form-group"><label>Referências Bibliográficas / Links</label><textarea id="referencias" placeholder="Bibliografia básica e complementar..."></textarea></div>
+        <div class="form-group"><label>Observações</label><textarea id="observacoes" placeholder="Anotações adicionais, adequações para alunos da educação especial..."></textarea></div>
+    </div>
+</div> 
+
+<div class="action-bar no-print" id="action-bar">
+    <button class="btn" style="background: var(--warning); color: #000;" id="btn-salvar-nuvem" onclick="window.salvarPlanoNuvem()">☁️ Salvar na Nuvem</button>
+    <button class="btn" style="background: var(--success);" onclick="window.gerarPlano()">📄 Gerar Plano Final / PDF</button>
+</div>
+
+<div id="resultado-wrapper">
+    <div style="text-align: center; margin-bottom: 25px; gap: 15px; display: flex; justify-content: center;" class="no-print">
+        <button class="btn btn-outline" style="background:#fff; font-weight: bold;" onclick="window.voltar()">⬅ Voltar para Edição</button>
+        <button class="btn" style="background-color: var(--primary-color);" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+    </div>
+    <div id="conteudo-gerado" class="documento-oficial"></div>
+</div>
+
+<div class="modal-overlay" id="modal-carregar">
+    <div class="modal-content">
+        <h2 style="margin-top:0; color:var(--text-main); display: flex; align-items: center; gap: 10px;">☁️ Meus Planos na Nuvem</h2>
+        <div id="lista-planos-salvos" style="max-height: 400px; overflow-y: auto; margin-bottom: 20px; padding-right: 5px;"></div>
+        <div style="text-align: right;"><button class="btn btn-outline" onclick="window.fecharModalCarregar()">Cancelar</button></div>
+    </div>
+</div>
+
+<script type="module">
+    // IMPORTAÇÕES DO FIREBASE (V 10.8.1)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, query, where, deleteDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+    // 1. CREDENCIAIS DO FIREBASE
+    const firebaseConfig = { 
+        apiKey: "AIzaSyDsZ19-3h_2vgkGXs0qxPYkslwd93sq-S0", 
+        authDomain: "pibid-d8d73.firebaseapp.com", 
+        projectId: "pibid-d8d73", 
+        storageBucket: "pibid-d8d73.firebasestorage.app" 
+    };
+    
+    const app = initializeApp(firebaseConfig); 
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let usuarioAtual = null;
+
+    // --- LÓGICA DE AUTENTICAÇÃO ---
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            usuarioAtual = user;
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('user-controls').style.display = 'flex';
+            document.getElementById('user-email').textContent = user.email;
+            window.mostrarToast(`Bem-vindo, ${user.email}!`);
+        } else {
+            usuarioAtual = null;
+            document.getElementById('login-overlay').style.display = 'flex';
+            document.getElementById('user-controls').style.display = 'none';
+        }
+    });
+
+    document.getElementById('btn-login').addEventListener('click', () => {
+        const email = document.getElementById('login-email').value;
+        const senha = document.getElementById('login-senha').value;
+        const btn = document.getElementById('btn-login');
+        btn.textContent = "Entrando..."; btn.disabled = true;
+
+        signInWithEmailAndPassword(auth, email, senha)
+            .catch((error) => {
+                window.mostrarToast("❌ Erro ao logar: " + error.message);
+                btn.textContent = "Entrar"; btn.disabled = false;
+            });
+    });
+
+    document.getElementById('btn-registrar').addEventListener('click', () => {
+        const email = document.getElementById('login-email').value;
+        const senha = document.getElementById('login-senha').value;
+        if(senha.length < 6) { window.mostrarToast("❌ A senha deve ter no mínimo 6 caracteres."); return; }
+        
+        const btn = document.getElementById('btn-registrar');
+        btn.textContent = "Criando..."; btn.disabled = true;
+
+        createUserWithEmailAndPassword(auth, email, senha)
+            .then(() => { window.mostrarToast("✅ Conta criada com sucesso!"); })
+            .catch((error) => {
+                window.mostrarToast("❌ Erro ao criar conta: " + error.message);
+                btn.textContent = "Criar Conta"; btn.disabled = false;
+            });
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+        signOut(auth).then(() => { window.limparFormulario(true); });
+    });
+
+    // --- DADOS DA MATRIZ CURRICULAR ---
+    const disciplinasPorTurma = {
+        "14.01/EMI.VESP-ANL": ["ARTE", "GESTÃO DE NEGÓCIOS E EMPREENDEDORISMO", "QUÍMICA", "MATEMÁTICA", "INFORMÁTICA BÁSICA APLICADA", "ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES", "LÍNGUA INGLESA", "EDUCAÇÃO FÍSICA", "FÍSICA", "SOCIOLOGIA", "BIOLOGIA", "LÍNGUA PORTUGUESA E SUAS LITERATURAS", "GEOGRAFIA", "LINGUAGEM PARA DESENVOLVIMENTO WEB I", "INTRODUÇÃO A REDES DE COMPUTADORES", "FILOSOFIA", "INTRODUÇÃO À ALGORITIMOS", "HISTÓRIA"],
+        "24.01/EMI.VESP-ANL": ["QUÍMICA", "REDES DE COMPUTADORES", "GEOGRAFIA", "BIOLOGIA", "HISTÓRIA", "LÓGICA DE PROGRAMAÇÃO I", "EDUCAÇÃO FÍSICA", "LÍNGUA INGLESA", "MONTAGEM E MANUTENÇÃO DE COMPUTADORES.", "LÍNGUA PORTUGUESA E SUAS LITERATURAS", "MATEMÁTICA", "FÍSICA", "SOCIOLOGIA", "INFORMÁTICA BÁSICA APLICADA", "FILOSOFIA", "ARTE", "SISTEMAS OPERACIONAIS", "INTRODUÇÃO À ALGORITIMOS"],
+        "34.01/EMI.VESP-ANL": ["MARKENTING RURAL", "BIOLOGIA", "CADEIA PRODUTIVA ANIMAL", "GEOGRAFIA", "QUÍMICA", "LOGÍSTICA E DISTRIBUIÇÃO", "LÍNGUA INGLESA", "ELABORAÇÃO DE PROJETOS E INICIAÇÃO CIENTÍFICA", "EDUCAÇÃO FÍSICA", "MATEMÁTICA", "GESTÃO DE EMPRESAS RURAIS", "LÍNGUA PORTUGUESA", "PROJETO DE VIDA", "SOCIOLOGIA", "HISTÓRIA", "FÍSICA"],
+        "92.01/EF.VESP-ANL": ["MATEMÁTICA", "GEOGRAFIA", "HISTÓRIA", "CIÊNCIAS", "LÍNGUA PORTUGUESA", "EDUCAÇÃO FÍSICA", "ENSINO RELIGIOSO", "ARTE", "LÍNGUA INGLESA"],
+        "1111.01/JA.MAT-ANL": ["DESPORTO E EXPERIÊNCIAS ESPORTIVAS", "LETRAMENTO EM LINGUA PORTUGUESA", "LETRAMENTO EM MATEMÁTICA", "PRODUÇÃO E FRUIÇÃO ARTÍSTICA-CULTURAL"],
+        "1111.02/JA.MAT-ANL": ["LETRAMENTO EM LINGUA PORTUGUESA", "DESPORTO E EXPERIÊNCIAS ESPORTIVAS", "LETRAMENTO EM MATEMÁTICA", "PRODUÇÃO E FRUIÇÃO ARTÍSTICA-CULTURAL"],
+        "16.01/EJA.2ºSEG.NOT-SEM1": ["CIÊNCIAS", "LÍNGUA PORTUGUESA", "GEOGRAFIA", "MUNDO DO TRABALHO", "MATEMÁTICA", "ARTE", "EDUCAÇÃO FÍSICA", "HISTÓRIA", "LÍNGUA INGLESA", "ENSINO RELIGIOSO"],
+        "17.01/EJA.3ºSEG.NOT-SEM1": ["GEOGRAFIA", "FILOSOFIA", "LÍNGUA PORTUGUESA E SUAS LITERATURAS", "SOCIOLOGIA", "MATEMÁTICA", "ARTE", "LÍNGUA INGLESA", "EDUCAÇÃO FÍSICA", "QUÍMICA", "FÍSICA", "BIOLOGIA", "PROJETO INTEGRADOR I", "PROJETO INTEGRADOR II", "HISTÓRIA"],
+        "27.01/EJA.3ºSEG.NOT-SEM1": ["LÍNGUA PORTUGUESA E SUAS LITERATURAS", "PROJETO INTEGRADOR I", "SOCIOLOGIA", "GEOGRAFIA", "BIOLOGIA", "FILOSOFIA", "EDUCAÇÃO FÍSICA", "ARTE", "MATEMÁTICA", "QUÍMICA", "FÍSICA", "HISTÓRIA", "LÍNGUA INGLESA", "PROJETO INTEGRADOR II"],
+        "115.01/NOT.IFA.EJA.ANL": ["PROJETO INTEGRADOR I", "PROJETO INTEGRADOR II"],
+        "115.02/NOT.IFA.EJA.ANL": ["PROJETO INTEGRADOR I", "PROJETO INTEGRADOR II"]
+    };
+
+    const gradePorTurma = {
+        "14.01/EMI.VESP-ANL": {
+            "ARTE": [{ diaSemana: 1, hora: "13:00" }],
+            "GESTÃO DE NEGÓCIOS E EMPREENDEDORISMO": [{ diaSemana: 1, hora: "13:50" }, { diaSemana: 1, hora: "17:25" }],
+            "QUÍMICA": [{ diaSemana: 1, hora: "14:40" }, { diaSemana: 1, hora: "18:15" }],
+            "MATEMÁTICA": [{ diaSemana: 1, hora: "15:45" }, { diaSemana: 1, hora: "16:35" }, { diaSemana: 2, hora: "16:35" }, { diaSemana: 2, hora: "17:25" }],
+            "INFORMÁTICA BÁSICA APLICADA": [{ diaSemana: 2, hora: "13:00" }, { diaSemana: 5, hora: "15:45" }],
+            "ARQUITETURA E ORGANIZAÇÃO DE COMPUTADORES": [{ diaSemana: 2, hora: "13:50" }, { diaSemana: 4, hora: "14:40" }],
+            "LÍNGUA INGLESA": [{ diaSemana: 2, hora: "14:40" }],
+            "EDUCAÇÃO FÍSICA": [{ diaSemana: 2, hora: "15:45" }],
+            "FÍSICA": [{ diaSemana: 3, hora: "13:00" }],
+            "SOCIOLOGIA": [{ diaSemana: 3, hora: "13:50" }],
+            "BIOLOGIA": [{ diaSemana: 3, hora: "14:40" }],
+            "LÍNGUA PORTUGUESA E SUAS LITERATURAS": [{ diaSemana: 3, hora: "15:45" }, { diaSemana: 3, hora: "17:25" }, { diaSemana: 4, hora: "13:50" }, { diaSemana: 4, hora: "15:45" }, { diaSemana: 5, hora: "13:50" }],
+            "GEOGRAFIA": [{ diaSemana: 3, hora: "16:35" }],
+            "LINGUAGEM PARA DESENVOLVIMENTO WEB I": [{ diaSemana: 4, hora: "13:00" }, { diaSemana: 4, hora: "17:25" }],
+            "INTRODUÇÃO A REDES DE COMPUTADORES": [{ diaSemana: 4, hora: "16:35" }, { diaSemana: 4, hora: "18:15" }],
+            "FILOSOFIA": [{ diaSemana: 5, hora: "13:00" }],
+            "INTRODUÇÃO À ALGORITIMOS": [{ diaSemana: 5, hora: "14:40" }, { diaSemana: 5, hora: "17:25" }],
+            "HISTÓRIA": [{ diaSemana: 5, hora: "16:35" }, { diaSemana: 5, hora: "18:15" }]
+        },
+        "24.01/EMI.VESP-ANL": {
+            "QUÍMICA": [{ diaSemana: 1, hora: "13:00" }],
+            "REDES DE COMPUTADORES": [{ diaSemana: 1, hora: "13:50" }, { diaSemana: 2, hora: "14:40" }, { diaSemana: 4, hora: "17:25" }],
+            "GEOGRAFIA": [{ diaSemana: 1, hora: "14:40" }],
+            "BIOLOGIA": [{ diaSemana: 1, hora: "15:45" }, { diaSemana: 1, hora: "17:25" }],
+            "HISTÓRIA": [{ diaSemana: 1, hora: "16:35" }, { diaSemana: 1, hora: "18:15" }],
+            "LÓGICA DE PROGRAMAÇÃO I": [{ diaSemana: 2, hora: "13:00" }, { diaSemana: 2, hora: "17:25" }],
+            "EDUCAÇÃO FÍSICA": [{ diaSemana: 2, hora: "13:50" }],
+            "LÍNGUA INGLESA": [{ diaSemana: 2, hora: "15:45" }],
+            "MONTAGEM E MANUTENÇÃO DE COMPUTADORES.": [{ diaSemana: 2, hora: "16:35" }, { diaSemana: 4, hora: "13:50" }],
+            "LÍNGUA PORTUGUESA E SUAS LITERATURAS": [{ diaSemana: 3, hora: "13:00" }, { diaSemana: 3, hora: "14:40" }, { diaSemana: 3, hora: "17:25" }, { diaSemana: 4, hora: "13:00" }, { diaSemana: 5, hora: "14:40" }],
+            "MATEMÁTICA": [{ diaSemana: 3, hora: "13:50" }, { diaSemana: 3, hora: "15:45" }, { diaSemana: 3, hora: "18:15" }, { diaSemana: 5, hora: "15:45" }],
+            "FÍSICA": [{ diaSemana: 3, hora: "16:35" }],
+            "SOCIOLOGIA": [{ diaSemana: 4, hora: "14:40" }],
+            "INFORMÁTICA BÁSICA APLICADA": [{ diaSemana: 4, hora: "15:45" }, { diaSemana: 4, hora: "18:15" }],
+            "FILOSOFIA": [{ diaSemana: 4, hora: "16:35" }],
+            "ARTE": [{ diaSemana: 5, hora: "13:00" }],
+            "SISTEMAS OPERACIONAIS": [{ diaSemana: 5, hora: "13:50" }, { diaSemana: 5, hora: "17:25" }],
+            "INTRODUÇÃO À ALGORITIMOS": [{ diaSemana: 5, hora: "16:35" }, { diaSemana: 5, hora: "18:15" }]
+        },
+        "34.01/EMI.VESP-ANL": {
+            "MARKENTING RURAL": [{ diaSemana: 1, hora: "13:00" }, { diaSemana: 2, hora: "14:40" }],
+            "BIOLOGIA": [{ diaSemana: 1, hora: "13:50" }],
+            "CADEIA PRODUTIVA ANIMAL": [{ diaSemana: 1, hora: "14:40" }, { diaSemana: 1, hora: "17:25" }],
+            "GEOGRAFIA": [{ diaSemana: 1, hora: "15:45" }],
+            "QUÍMICA": [{ diaSemana: 1, hora: "16:35" }, { diaSemana: 1, hora: "18:15" }],
+            "LOGÍSTICA E DISTRIBUIÇÃO": [{ diaSemana: 2, hora: "13:00" }, { diaSemana: 2, hora: "17:25" }],
+            "LÍNGUA INGLESA": [{ diaSemana: 2, hora: "13:50" }],
+            "ELABORAÇÃO DE PROJETOS E INICIAÇÃO CIENTÍFICA": [{ diaSemana: 2, hora: "15:45" }, { diaSemana: 3, hora: "13:00" }, { diaSemana: 3, hora: "13:50" }, { diaSemana: 3, hora: "17:25" }],
+            "EDUCAÇÃO FÍSICA": [{ diaSemana: 2, hora: "16:35" }],
+            "MATEMÁTICA": [{ diaSemana: 3, hora: "14:40" }, { diaSemana: 4, hora: "16:35" }, { diaSemana: 5, hora: "13:50" }],
+            "GESTÃO DE EMPRESAS RURAIS": [{ diaSemana: 3, hora: "15:45" }, { diaSemana: 4, hora: "13:50" }],
+            "LÍNGUA PORTUGUESA": [{ diaSemana: 3, hora: "16:35" }, { diaSemana: 4, hora: "14:40" }, { diaSemana: 4, hora: "17:25" }, { diaSemana: 5, hora: "13:00" }, { diaSemana: 5, hora: "15:45" }],
+            "PROJETO DE VIDA": [{ diaSemana: 4, hora: "13:00" }],
+            "SOCIOLOGIA": [{ diaSemana: 4, hora: "15:45" }],
+            "HISTÓRIA": [{ diaSemana: 5, hora: "14:40" }],
+            "FÍSICA": [{ diaSemana: 5, hora: "16:35" }, { diaSemana: 5, hora: "17:25" }]
+        }
+    };
+
+    // --- FUNÇÕES DE INTERFACE E FORMULÁRIO ---
+    window.atualizarDisciplinas = function() {
+        const turmaSelect = document.getElementById('turma');
+        const compSelect = document.getElementById('componente');
+        const turmaSelecionada = turmaSelect.value;
+
+        compSelect.innerHTML = '<option value="">Selecione o componente curricular...</option>';
+        if (turmaSelecionada && disciplinasPorTurma[turmaSelecionada]) {
+            compSelect.disabled = false;
+            disciplinasPorTurma[turmaSelecionada].forEach(disc => {
+                const opt = document.createElement('option'); opt.value = disc; opt.textContent = disc;
+                compSelect.appendChild(opt);
+            });
+        } else {
+            compSelect.disabled = true;
+            compSelect.innerHTML = '<option value="">Aguardando seleção da turma...</option>';
+        }
+    };
+
+    window.preencherDadosCurriculares = async function() {
+        const compSelecionado = document.getElementById('componente').value;
+        if (!compSelecionado) return;
+        window.mostrarToast("⏳ Conectando ao banco de dados...");
+        try {
+            const docRef = doc(db, "disciplinas", compSelecionado.trim().toUpperCase());
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) {
+                const dados = docSnap.data();
+                document.getElementById('comp_especificas').value = "• " + (dados.competencias_especificas ? dados.competencias_especificas.join("\n• ") : "");
+                document.getElementById('unidade_tematica').value = "• " + (dados.unidade_tematica_campos_de_atuacao ? dados.unidade_tematica_campos_de_atuacao.join("\n• ") : "");
+                document.getElementById('habilidades').value = "• " + (dados.habilidades ? dados.habilidades.join("\n• ") : "");
+                document.getElementById('objetos_conhecimento').value = "OBJETOS DE CONHECIMENTO:\n• " + (dados.objetos_de_conhecimento ? dados.objetos_de_conhecimento.join("\n• ") : "") + "\n\nBASES TECNOLÓGICAS:\n• " + (dados.bases_tecnologicas ? dados.bases_tecnologicas.join("\n• ") : "");
+                
+                if(!document.getElementById('recursos').value) {
+                    document.getElementById('recursos').value = dados.recursos_didaticos && dados.recursos_didaticos.length > 0 ? dados.recursos_didaticos.join(";\n") : "Laboratório de Informática;\nProjetor Multimídia;\nQuadro branco.";
+                }
+                
+                window.mostrarToast("✅ Dados curriculares carregados!");
+            } else {
+                window.mostrarToast("ℹ️ Disciplina sem cadastro no banco.");
+            }
+        } catch (error) { window.mostrarToast("❌ Erro ao conectar."); }
+    };
+
+    window.mostrarToast = function(msg) {
+        const toast = document.getElementById('toast');
+        if(msg) toast.innerHTML = msg;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 4000);
+    };
+
+    // --- CRONOGRAMA INTELIGENTE ---
+    function isFeriado(ano, mes, dia) { return false; /* Lógica extra de feriados pode ser colocada aqui */ }
+
+    window.verificarANP = function(selectEl) {
+        var row = selectEl.closest('.dynamic-row');
+        var cb = row.querySelector('.item-anp');
+        var descInput = row.querySelector('.item-desc');
+        if(selectEl.value === '17:25' || selectEl.value === '18:15' || selectEl.value === '21:50') {
+            cb.checked = true;
+            if(!descInput.value) descInput.value = "Atividade Não Presencial (ANP) na Plataforma LTAI";
+        } else {
+            cb.checked = false;
+            if(descInput.value === "Atividade Não Presencial (ANP) na Plataforma LTAI") descInput.value = "";
+        }
+        window.atualizarVisualANP(cb);
+    };
+
+    window.atualizarVisualANP = function(checkboxEl) {
+        var row = checkboxEl.closest('.dynamic-row');
+        if(checkboxEl.checked) row.classList.add('is-anp'); else row.classList.remove('is-anp');
+    }
+
+    window.gerarAulasDoMes = function() {
+        const turma = document.getElementById('turma').value;
+        const comp = document.getElementById('componente').value;
+        const mesAno = document.getElementById('mes_referencia').value;
+        
+        if(!turma || !comp || !mesAno) { alert("Preencha Turma, Componente e Mês."); return; }
+        
+        const [ano, mes] = mesAno.split('-');
+        const diasNoMes = new Date(ano, mes, 0).getDate();
+        document.getElementById('aulas-container').innerHTML = '';
+        
+        let adicionou = false;
+        for(let dia = 1; dia <= diasNoMes; dia++) {
+            let dataAtual = new Date(ano, mes - 1, dia);
+            let diaSemana = dataAtual.getDay(); 
+            if(diaSemana === 0 || diaSemana === 6) continue;
+            
+            if(gradePorTurma[turma] && gradePorTurma[turma][comp]) {
+                let aulas = gradePorTurma[turma][comp].filter(a => a.diaSemana === diaSemana);
+                aulas.forEach(aula => {
+                    let isAnp = (aula.hora === '17:25' || aula.hora === '18:15' || aula.hora === '21:50');
+                    let dataFormatada = `${ano}-${mes}-${dia.toString().padStart(2, '0')}`;
+                    window.adicionarAula(dataFormatada, aula.hora, isAnp ? "Atividade Não Presencial (ANP) na Plataforma LTAI" : "", isAnp);
+                    adicionou = true;
+                });
+            }
+        }
+        if(!adicionou) alert("Nenhuma aula cadastrada na grade para esta turma/disciplina neste mês.");
+        else window.mostrarToast("📅 Aulas preenchidas automaticamente!");
+    };
+
+    window.limparCronograma = function() {
+        if(confirm("Apagar toda a lista de aulas?")) { document.getElementById('aulas-container').innerHTML = ''; window.adicionarAula(); }
+    };
+
+    window.adicionarAula = function(dataVal='', hrVal='', descVal='', isAnp=false) {
+        var id = 'row-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
+        var div = document.createElement('div'); 
+        div.className = 'dynamic-row ' + (isAnp ? 'is-anp' : ''); 
+        div.id = id;
+        
+        var html = `<input type="date" class="item-data" style="width: 140px;" value="${dataVal}">
+            <select class="item-horario" onchange="window.verificarANP(this)" style="width: 150px;">
+                <option value="">Horário...</option>
+                <option value="07:00" ${hrVal==='07:00'?'selected':''}>07:00 às 07:50</option>
+                <option value="07:50" ${hrVal==='07:50'?'selected':''}>07:50 às 08:40</option>
+                <option value="08:55" ${hrVal==='08:55'?'selected':''}>08:55 às 09:45</option>
+                <option value="09:45" ${hrVal==='09:45'?'selected':''}>09:45 às 10:35</option>
+                <option value="10:35" ${hrVal==='10:35'?'selected':''}>10:35 às 11:25</option>
+                
+                <option value="13:00" ${hrVal==='13:00'?'selected':''}>13:00 às 13:50</option>
+                <option value="13:50" ${hrVal==='13:50'?'selected':''}>13:50 às 14:40</option>
+                <option value="14:40" ${hrVal==='14:40'?'selected':''}>14:40 às 15:30</option>
+                <option value="15:45" ${hrVal==='15:45'?'selected':''}>15:45 às 16:35</option>
+                <option value="16:35" ${hrVal==='16:35'?'selected':''}>16:35 às 17:25</option>
+                <option value="17:25" ${hrVal==='17:25'?'selected':''}>17:25 às 18:15</option>
+                <option value="18:15" ${hrVal==='18:15'?'selected':''}>18:15 às 19:05</option>
+                
+                <option value="18:30" ${hrVal==='18:30'?'selected':''}>18:30 às 19:20</option>
+                <option value="19:20" ${hrVal==='19:20'?'selected':''}>19:20 às 20:10</option>
+                <option value="20:10" ${hrVal==='20:10'?'selected':''}>20:10 às 21:00</option>
+                <option value="21:00" ${hrVal==='21:00'?'selected':''}>21:00 às 21:50</option>
+                <option value="21:50" ${hrVal==='21:50'?'selected':''}>21:50 às 22:40</option>
+            </select>
+            <input type="text" class="item-desc" placeholder="Descrição da aula..." value="${descVal}">
+            <label class="checkbox-item" style="white-space:nowrap;"><input type="checkbox" class="item-anp" onchange="window.atualizarVisualANP(this)" ${isAnp?'checked':''}> ANP</label>
+            <button class="btn btn-danger" style="padding: 10px;" onclick="document.getElementById('${id}').remove()">X</button>`;
+        
+        div.innerHTML = html;
+        document.getElementById('aulas-container').appendChild(div);
+    };
+
+    window.limparFormulario = function(force = false) {
+        if(force || confirm("Tem certeza que deseja limpar todo o formulário para um novo plano?")) {
+            var inputs = document.querySelectorAll('input[type="text"], input[type="date"], input[type="month"], textarea:not(#avaliacao_geral)');
+            for(var i=0; i<inputs.length; i++) inputs[i].value = '';
+            document.getElementById('turma').value = '';
+            document.getElementById('id_plano_nuvem').value = ''; // Reseta o ID para salvar como novo
+            window.atualizarDisciplinas();
+            var checks = document.querySelectorAll('input[type="checkbox"]');
+            for(var j=0; j<checks.length; j++) checks[j].checked = false;
+            document.getElementById('aulas-container').innerHTML = '';
+            window.adicionarAula(); 
+            window.scrollTo(0,0);
+        }
+    };
+
+    window.toggleTheme = function() { 
+        document.body.classList.toggle('dark-mode'); 
+        document.getElementById('btn-theme').innerHTML = document.body.classList.contains('dark-mode') ? '☀️ Tema Claro' : '🌙 Tema Escuro';
+    };
+
+
+    // --- COMUNICAÇÃO COM O FIRESTORE (SALVAR, CARREGAR, EXCLUIR) ---
+
+    window.salvarPlanoNuvem = async function() {
+        if(!usuarioAtual) { window.mostrarToast("❌ Você precisa estar logado!"); return; }
+
+        var btn = document.getElementById('btn-salvar-nuvem');
+        btn.textContent = "⏳ Salvando..."; btn.disabled = true;
+
+        var comp = document.getElementById('componente').value || "Sem Disciplina";
+        var mesRaw = document.getElementById('mes_referencia').value;
+        var nomePlano = prompt("Identificação do Plano:", comp + " - " + (mesRaw ? mesRaw.split('-').reverse().join('/') : "Sem Data"));
+        
+        if (!nomePlano) { btn.textContent = "☁️ Salvar na Nuvem"; btn.disabled = false; return; }
+
+        var compGerais = [];
+        document.querySelectorAll('input[name="comp_geral"]').forEach((cb, idx) => { compGerais[idx] = cb.checked; });
+
+        var aulas = [];
+        document.querySelectorAll('#aulas-container .dynamic-row').forEach(row => {
+            aulas.push({
+                data: row.querySelector('.item-data').value, 
+                horario: row.querySelector('.item-horario').value, 
+                desc: row.querySelector('.item-desc').value, 
+                anp: row.querySelector('.item-anp').checked
+            });
+        });
+
+        var planoDados = {
+            userId: usuarioAtual.uid,
+            nome: nomePlano,
+            dataAtualizacao: serverTimestamp(),
+            campos: {
+                professor: document.getElementById('professor').value, 
+                turma: document.getElementById('turma').value, 
+                componente: document.getElementById('componente').value,
+                mes_referencia: document.getElementById('mes_referencia').value, 
+                periodicidade: document.getElementById('periodicidade').value,
+                comp_especificas: document.getElementById('comp_especificas').value, 
+                unidade_tematica: document.getElementById('unidade_tematica').value,
+                habilidades: document.getElementById('habilidades').value, 
+                objetos_conhecimento: document.getElementById('objetos_conhecimento').value,
+                metodologia_geral: document.getElementById('metodologia_geral').value, 
+                recursos: document.getElementById('recursos').value,
+                avaliacao_geral: document.getElementById('avaliacao_geral').value, 
+                referencias: document.getElementById('referencias').value, 
+                observacoes: document.getElementById('observacoes').value
+            }, 
+            compGerais: compGerais, 
+            aulas: aulas
+        };
+
+        try {
+            const planoIdAnterior = document.getElementById('id_plano_nuvem').value;
+            
+            if(planoIdAnterior !== "") {
+                // Atualizar
+                await updateDoc(doc(db, "planos_aulas", planoIdAnterior), planoDados);
+                window.mostrarToast("✅ Plano atualizado na nuvem!");
+            } else {
+                // Criar Novo
+                const docRef = await addDoc(collection(db, "planos_aulas"), planoDados);
+                document.getElementById('id_plano_nuvem').value = docRef.id; 
+                window.mostrarToast("✅ Novo plano salvo na nuvem!");
+            }
+        } catch(e) {
+            console.error(e);
+            window.mostrarToast("❌ Erro ao salvar no Firestore.");
+        }
+
+        btn.textContent = "☁️ Salvar na Nuvem"; btn.disabled = false;
+    };
+
+    window.abrirModalCarregar = async function() {
+        if(!usuarioAtual) { alert("Faça login para ver seus planos."); return; }
+        
+        var lista = document.getElementById('lista-planos-salvos');
+        lista.innerHTML = '<p style="text-align:center;">⏳ Buscando planos na nuvem...</p>';
+        document.getElementById('modal-carregar').style.display = 'flex';
+
+        try {
+            const q = query(collection(db, "planos_aulas"), where("userId", "==", usuarioAtual.uid));
+            const querySnapshot = await getDocs(q);
+            
+            if (querySnapshot.empty) {
+                lista.innerHTML = '<p style="text-align:center; color:var(--text-muted);">Nenhum plano salvo na nuvem ainda.</p>';
+            } else {
+                var htmlLista = [];
+                querySnapshot.forEach((docItem) => {
+                    var p = docItem.data();
+                    var dataStr = p.dataAtualizacao ? p.dataAtualizacao.toDate().toLocaleDateString('pt-BR') : 'Data Indisponível';
+                    
+                    htmlLista.push(`<div class="plan-item"><div class="plan-info"><strong>${p.nome}</strong><span>Atualizado em: ${dataStr}</span></div>`);
+                    htmlLista.push(`<div style="display:flex; gap:8px;"><button class="btn btn-outline" style="padding: 6px 14px; font-size:13px;" onclick="window.carregarPlanoNuvem('${docItem.id}')">Abrir</button>`);
+                    htmlLista.push(`<button class="btn btn-danger" style="padding: 6px 14px; font-size:13px;" onclick="window.excluirPlanoNuvem('${docItem.id}')">Excluir</button></div></div>`);
+                });
+                lista.innerHTML = htmlLista.join('');
+            }
+        } catch(e) {
+            console.error(e);
+            lista.innerHTML = '<p style="text-align:center; color:red;">Erro ao buscar dados.</p>';
+        }
+    };
+    
+    window.fecharModalCarregar = function() { document.getElementById('modal-carregar').style.display = 'none'; };
+    
+    window.carregarPlanoNuvem = async function(docId) {
+        try {
+            window.mostrarToast("⏳ Baixando plano...");
+            const docSnap = await getDoc(doc(db, "planos_aulas", docId));
+            if(!docSnap.exists()) return;
+            
+            const plano = docSnap.data();
+            document.getElementById('id_plano_nuvem').value = docId;
+
+            document.getElementById('turma').value = plano.campos.turma;
+            window.atualizarDisciplinas();
+            setTimeout(() => { document.getElementById('componente').value = plano.campos.componente; }, 100);
+
+            var chaves = Object.keys(plano.campos);
+            for(var j=0; j<chaves.length; j++) { var el = document.getElementById(chaves[j]); if(el) el.value = plano.campos[chaves[j]]; }
+            
+            var checkboxes = document.querySelectorAll('input[name="comp_geral"]');
+            for(var k=0; k<checkboxes.length; k++) checkboxes[k].checked = plano.compGerais[k];
+            
+            document.getElementById('aulas-container').innerHTML = '';
+            if(plano.aulas && plano.aulas.length > 0) {
+                for(var m=0; m<plano.aulas.length; m++) window.adicionarAula(plano.aulas[m].data, plano.aulas[m].horario, plano.aulas[m].desc, plano.aulas[m].anp);
+            } else { window.adicionarAula(); }
+            
+            window.fecharModalCarregar();
+            window.mostrarToast("✅ Plano carregado!");
+        } catch(e) {
+            window.mostrarToast("❌ Erro ao baixar plano.");
+        }
+    };
+    
+    window.excluirPlanoNuvem = async function(docId) {
+        if(!confirm("⚠️ Tem certeza que deseja apagar este rascunho permanentemente da nuvem?")) return;
+        try {
+            await deleteDoc(doc(db, "planos_aulas", docId));
+            if(document.getElementById('id_plano_nuvem').value === docId) document.getElementById('id_plano_nuvem').value = '';
+            window.mostrarToast("🗑️ Plano apagado.");
+            window.abrirModalCarregar();
+        } catch(e) {
+            window.mostrarToast("❌ Erro ao excluir.");
+        }
+    };
+
+    // FORMATAÇÃO DO TEXTO PARA A TABELA DO PDF (Transformar em lista)
+    window.formatList = function(text) { 
+        if(!text) return '';
+        var lines = text.split('\n');
+        var listHtml = '<ul class="lista-competencias">';
+        for(var i=0; i<lines.length; i++) {
+            var line = lines[i].trim();
+            if(line.startsWith('•') || line.startsWith('-')) {
+                listHtml += '<li>' + line.substring(1).trim().replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</li>';
+            } else if (line.length > 0) {
+                // Se não começar com bullet point, insere normal
+                listHtml += '<li style="list-style:none; margin-left:-25px; margin-top:8px; font-weight:bold;">' + line.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</li>';
+            }
+        }
+        listHtml += '</ul>';
+        return listHtml; 
+    };
+
+    // --- GERAÇÃO DO DOCUMENTO OFICIAL PARA IMPRESSÃO ---
+    window.gerarPlano = function() {
+        var prof = document.getElementById('professor').value;
+        var turma = document.getElementById('turma').options[document.getElementById('turma').selectedIndex]?.text || "-";
+        if (!document.getElementById('turma').value) turma = "-";
+        var comp = document.getElementById('componente').value || "-";
+        var peri = document.getElementById('periodicidade').value;
+        
+        var mesRaw = document.getElementById('mes_referencia').value;
+        var periodo = mesRaw ? mesRaw.split('-').reverse().join('/') : "-";
+
+        var compGerais = []; 
+        var checks = document.querySelectorAll('input[name="comp_geral"]:checked');
+        for(var i=0; i<checks.length; i++) compGerais.push('<li>' + checks[i].value + '</li>');
+        var htmlCompGerais = compGerais.length > 0 ? '<ul class="lista-competencias">' + compGerais.join('') + '</ul>' : '&nbsp;';
+
+        var aulasHTML = ""; 
+        var linhasAula = document.querySelectorAll('#aulas-container .dynamic-row');
+        for(var j=0; j<linhasAula.length; j++) {
+            var data = linhasAula[j].querySelector('.item-data').value; 
+            var desc = linhasAula[j].querySelector('.item-desc').value; 
+            var selectHr = linhasAula[j].querySelector('.item-horario');
+            var hr = selectHr.options[selectHr.selectedIndex].text || "";
+            var isAnp = linhasAula[j].querySelector('.item-anp').checked;
+            
+            if (desc.trim() !== "" || data !== "") {
+                var dataFormatada = data ? data.split('-').reverse().join('/') : "__/__/____";
+                var infoHorario = hr !== "Horário..." ? ` (${hr.split(' ')[0]})` : "";
+                var textoAnp = isAnp ? " <span class='anp-highlight'>NÃO PRESENCIAL (ANP)</span>" : "";
+                
+                aulasHTML += `<p>
+                    <span class="data-hora-badge">${dataFormatada}${infoHorario} ${textoAnp}</span>
+                    <span>${desc.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
+                </p>`;
+            }
+        }
+        
+        var htmlMetodologia = window.formatList(document.getElementById('metodologia_geral').value);
+        if (aulasHTML) {
+            htmlMetodologia += '<br><strong>CRONOGRAMA DE AULAS:</strong><div class="cronograma-texto">' + aulasHTML + '</div>';
+        }
+
+        var textoAvaliacao = document.getElementById('avaliacao_geral').value.replace(/\n/g, '<br>');
+        var logoURL = "https://www.to.gov.br/assets/images/brasao.png"; // Brasão padrão do Tocantins (Exemplo online)
+
+        var htmlFinal = [];
+        htmlFinal.push('<div class="doc-header">');
+        htmlFinal.push('<img src="' + logoURL + '" class="doc-logo" alt="Brasão do Tocantins">');
+        htmlFinal.push('<div class="doc-header-text">');
+        htmlFinal.push('<strong>ESTADO DO TOCANTINS</strong><br>GOVERNO DO ESTADO DO TOCANTINS<br>SECRETARIA DA EDUCAÇÃO<br>');
+        htmlFinal.push('<strong>ESCOLA ESTADUAL ALMEIDA SARDINHA - INEP: 17028809</strong><br>');
+        htmlFinal.push('<span>RUA GERALDO DOS REIS VERAS, S/N, SETOR CENTRAL, CEP: 77.720-000 - ITACAJÁ - TO<br>FONE: (63) 3439-1222 E-MAIL: ALMEIDASARDINHA@UE.SEDUC.TO.GOV.BR<br>AUTORIZAÇÃO DE FUNCIONAMENTO. RESOLUÇÃO CEE/TO Nº 103, 27 JULHO 2021 EJA</span>');
+        htmlFinal.push('</div></div>');
+        
+        htmlFinal.push('<div class="doc-meta">');
+        htmlFinal.push('<p><strong>Turma:</strong> ' + turma + '</p><p><strong>Mês/Ano Ref.:</strong> ' + periodo + '</p>');
+        htmlFinal.push('<p><strong>Componente Curricular:</strong> ' + comp + '</p><p><strong>Periodicidade:</strong> ' + peri + '</p>');
+        htmlFinal.push('<p style="grid-column: span 2;"><strong>Professor(a):</strong> ' + (prof || '___________________________________________________') + '</p>');
+        htmlFinal.push('</div>');
+        
+        htmlFinal.push('<table class="table-plano"><tbody>');
+        htmlFinal.push('<tr><td class="secao-titulo">PLANO DE AULA / CURSO</td></tr>');
+        htmlFinal.push('<tr><td class="secao-titulo">Competências Gerais da BNCC</td></tr><tr><td>' + htmlCompGerais + '</td></tr>');
+        htmlFinal.push('<tr><td class="secao-titulo">Competências Específicas</td></tr><tr><td>' + (window.formatList(document.getElementById('comp_especificas').value) || '&nbsp;') + '</td></tr>');
+        htmlFinal.push('<tr><td class="secao-titulo">Unidade Temática / Campos de Atuação</td></tr><tr><td>' + (window.formatList(document.getElementById('unidade_tematica').value) || '&nbsp;') + '</td></tr>');
+        htmlFinal.push('<tr><td class="secao-titulo">Habilidades (Código e Descrição)</td></tr><tr><td>' + (window.formatList(document.getElementById('habilidades').value) || '&nbsp;') + '</td></tr>');
+        htmlFinal.push('<tr><td class="secao-titulo">Objetos de Conhecimento e Bases Tecnológicas</td></tr><tr><td>' + (window.formatList(document.getElementById('objetos_conhecimento').value) || '&nbsp;') + '</td></tr>');
+        htmlFinal.push('<tr><td class="secao-titulo">Metodologias e Cronograma</td></tr><tr><td>' + (htmlMetodologia || '&nbsp;') + '</td></tr>');
+        htmlFinal.push('<tr><td class="secao-titulo">Recursos Didáticos e Tecnológicos</td></tr><tr><td>' + (window.formatList(document.getElementById('recursos').value) || '&nbsp;') + '</td></tr>');
+        htmlFinal.push('<tr><td class="secao-titulo">Processo de Avaliação</td></tr><tr><td>' + (textoAvaliacao || '&nbsp;') + '</td></tr>');
+        htmlFinal.push('<tr><td class="secao-titulo">Referências Bibliográficas / Links</td></tr><tr><td>' + (document.getElementById('referencias').value.replace(/\n/g, '<br>') || '&nbsp;') + '</td></tr>');
+        
+        if (document.getElementById('observacoes').value.trim() !== '') {
+            htmlFinal.push('<tr><td class="secao-titulo">Observações Finais</td></tr><tr><td>' + document.getElementById('observacoes').value.replace(/\n/g, '<br>') + '</td></tr>');
+        }
+        
+        htmlFinal.push('</tbody></table>');
+        
+        // Campo de assinatura formatado
+        htmlFinal.push('<div class="assinaturas">');
+        htmlFinal.push('<div><div class="assinatura-linha">Professor(a)<span>Assinatura do Docente</span></div></div>');
+        htmlFinal.push('<div><div class="assinatura-linha">Coordenação Pedagógica<span>Visto da Equipe Pedagógica</span></div></div>');
+        htmlFinal.push('</div>');
+        
+        document.getElementById('conteudo-gerado').innerHTML = htmlFinal.join('');
+        
+        // Ocultar formulário e exibir visualização
+        document.getElementById('form-wrapper').style.display = 'none'; 
+        document.getElementById('action-bar').style.display = 'none';
+        document.body.style.paddingBottom = '0'; 
+        document.getElementById('resultado-wrapper').style.display = 'block'; 
+        window.scrollTo(0,0);
+    };
+
+    window.voltar = function() { 
+        document.getElementById('form-wrapper').style.display = 'block'; 
+        document.getElementById('action-bar').style.display = 'flex';
+        document.body.style.paddingBottom = '90px'; 
+        document.getElementById('resultado-wrapper').style.display = 'none'; 
+    };
+
+    window.adicionarAula(); 
+</script>
+</body>
+</html>

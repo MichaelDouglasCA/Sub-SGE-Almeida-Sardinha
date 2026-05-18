@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Avançado de Atesto SEDUC/TO</title>
+    
+    <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./CSS/carimbo.css">
+</head>
+<body>
+
+<div id="loginScreen">
+    <div class="login-card">
+        <div class="login-header">Portal Gov.br - Atesto</div>
+        <div class="login-body">
+            <p>Acesse o Sistema Integrado de Atesto SEDUC/TO.</p>
+            <input type="email" id="emailLogin" class="login-input" placeholder="E-mail Institucional" required>
+            <input type="password" id="passLogin" class="login-input" placeholder="Senha" required>
+            <button class="br-button" onclick="realizarLogin()" id="btnLoginText">Entrar</button>
+            <div id="loginError">Erro ao fazer login.</div>
+        </div>
+    </div>
+</div>
+
+<div id="appScreen">
+    <div style="width: 100%; max-width: 1500px; margin: 0 auto;">
+        
+        <div class="br-header" style="margin-bottom: 20px; border-radius: 8px;">
+            <h1>SEDUC/TO - Assinatura Eletrônica Gov.br</h1>
+            <div class="user-info">
+                <span id="userDisplay"></span>
+                <button class="btn-logout" onclick="fazerLogout()">Sair</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="sidebar">
+                <div class="card">
+                    <h3>1. Dados do Servidor <span class="save-indicator" id="saveIndicator"></span></h3>
+                    
+                    <label>👤 Nome do Responsável (Atestante):</label>
+                    <input type="text" id="responsavel" oninput="debounceSave(); updateStamp();" placeholder="Ex: João da Silva">
+                    <p style="font-size: 11px; color: #666; margin-top: 2px; margin-bottom: 12px;">Seu nome completo, de quem está recebendo o material/serviço.</p>
+                    
+                    <label>💼 Cargo/Função:</label>
+                    <input type="text" id="funcao" oninput="debounceSave(); updateStamp();" placeholder="Ex: Diretor / Coord. Financeiro">
+                    
+                    <label>🏫 Escola / Unidade Executora (UEx):</label>
+                    <input type="text" id="entidade" oninput="debounceSave(); updateStamp();" placeholder="Ex: Colégio Estadual Pedro Afonso">
+                    <p style="font-size: 11px; color: #666; margin-top: 2px; margin-bottom: 12px;">Nome da escola ou conselho escolar que fez a compra.</p>
+                    
+                    <label>🏢 Associação Escolar (AAEE):</label>
+                    <input type="text" id="aaee" oninput="debounceSave(); updateStamp();" placeholder="Ex: AAEE do Colégio Pedro Afonso">
+                    <p style="font-size: 11px; color: #666; margin-top: 2px; margin-bottom: 12px;">Usado p/ diárias: Associação/Caixa Escolar que pagará a viagem.</p>
+                </div>
+
+                <div class="card">
+                    <h3>2. Configuração do Carimbo</h3>
+                    <label>📋 Modelo de Atesto:</label>
+                    <select id="modeloSelect" onchange="toggleFields(); updateStamp();">
+                        <optgroup label="Geral / Administrativo">
+                            <option value="padrao">Atesto Padrão (Materiais/Serviços)</option>
+                            <option value="simples">Atesto Simples</option>
+                            <option value="locomocao">Locomoção/Diárias (Modelo Oficial)</option>
+                        </optgroup>
+                        <optgroup label="Setor Financeiro / Prestação de Contas">
+                            <option value="financeiro">Conferido e Pago (Financeiro)</option>
+                            <option value="pdde">Padrão FNDE / PDDE</option>
+                            <option value="patrimonio">Material Incorporado (Patrimônio)</option>
+                        </optgroup>
+                    </select>
+                    
+                    <label>📅 Data do Atesto:</label>
+                    <input type="text" id="dataAtesto" oninput="updateStamp();" placeholder="DD/MM/AAAA">
+
+                    <div id="fieldsLocomocao" class="hidden">
+                        <label>🚗 Servidor que viajou (Diária):</label>
+                        <input type="text" id="servidor" oninput="updateStamp();" placeholder="Ex: MARIA DAS GRAÇAS">
+                        <label>📄 Nº Portaria da Viagem:</label>
+                        <input type="text" id="portaria" oninput="updateStamp();" placeholder="Ex: 13/06">
+                    </div>
+
+                    <div id="fieldsPDDE" class="hidden">
+                        <label>💰 Programa / Recurso (PDDE):</label>
+                        <input type="text" id="programa" oninput="updateStamp();" placeholder="Ex: PDDE Qualidade / Básico">
+                    </div>
+
+                    <div id="fieldsFinanceiro" class="hidden">
+                        <label>💳 Forma de Pagamento (Conta/OB/Cheque):</label>
+                        <input type="text" id="formaPagto" oninput="updateStamp();" placeholder="Ex: OB nº 2026OB800123">
+                    </div>
+
+                    <div id="fieldsPatrimonio" class="hidden">
+                        <label>🖥️ Número do(s) Tombamento(s):</label>
+                        <input type="text" id="tombamento" oninput="updateStamp();" placeholder="Ex: Placas 12345 a 12350">
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="card">
+                    <h3>3. Leitor de PDF e Posicionamento do Carimbo</h3>
+                    <input type="file" id="pdfInput" accept="application/pdf" style="margin-bottom: 10px;">
+                    
+                    <div class="pdf-toolbar">
+                        <button onclick="prevPage()">◀ Anterior</button>
+                        <span class="info" id="pageInfo">Pág: 0 / 0</span>
+                        <button onclick="nextPage()">Próxima ▶</button>
+                        <div style="flex-grow: 1;"></div>
+                        <span class="info">Zoom:</span>
+                        <button onclick="zoomOut()">➖</button>
+                        <button onclick="zoomIn()">➕</button>
+                    </div>
+
+                    <p style="font-size: 13px; color: #138749; font-weight: bold; background: #e8f5e9; padding: 10px; border-radius: 5px; border-left: 4px solid #138749;">
+                        💡 NOVO: Clique em qualquer lugar do PDF para mover o carimbo instantaneamente, ou clique sobre o carimbo para arrastá-lo e fazer ajustes finos.
+                    </p>
+                    
+                    <div class="preview-area" id="previewArea">
+                        <div id="pdfContainer">
+                            <canvas id="pdfCanvas"></canvas>
+                            <div id="draggableStamp" class="hidden" style="width: 380px; left: 50px; top: 50px;">
+                                <img id="stampPreview" src="" alt="Carimbo">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-action" onclick="aplicarEBaixarPDF()" style="font-size: 16px; padding: 15px; background-color: var(--gov-green);">
+                        ✔️ Confirmar Posição e Baixar PDF Carimbado
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<canvas id="stampCanvas" width="680" height="420"></canvas>
+
+<script type="module" src="./JS/carimbo.js"></script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pauta e Planejamento</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+<link rel="stylesheet" href="./CSS/pauta_planejamento.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>Pauta e Planejamento</h2>
+            <span>v6.5 </span>
+        </div>
+        
+        <div class="menu-label">Principal</div>
+<!-- Remova o onclick e adicione um ID -->
+<div class="menu-item active" id="btn-view-form"><i class="fa-solid fa-file-signature"></i> Editor de Pautas</div>
+        <div class="menu-item" onclick="switchView('historico')"><i class="fa-solid fa-cloud"></i> Histórico Nuvem</div>
+        
+        <div class="backup-section">
+            <div class="menu-label">Sistema Firebase</div>
+            <div id="user-info" class="user-card" style="display: none;">
+                <div class="user-email" id="display-email"></div>
+                <button class="btn btn-outline btn-sm" style="width: 100%; color: #f87171; border-color: #f87171;" onclick="sairFirebase()">Deslogar</button>
+            </div>
+            <div class="menu-item" id="btn-show-login" onclick="abrirModalAuth()" style="color: #34d399;"><i class="fa-solid fa-user-lock"></i> Entrar / Registrar</div>
+            <div class="menu-label" style="margin-top:15px;">Aparência</div>
+            <div class="menu-item" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i> Alternar Tema</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="view-form">
+            <div class="header-actions">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <h1><i class="fa-solid fa-pen-to-square"></i> Edição de Planejamento</h1>
+                    <span class="status-badge" id="badge_unsaved"><i class="fa-solid fa-triangle-exclamation"></i> Alterado</span>
+                    <button id="btn_restaurar_rascunho" onclick="restaurarRascunho()"><i class="fa-solid fa-rotate-left"></i> Recuperar Rascunho Perdido</button>
+                </div>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button class="btn btn-outline" onclick="novaPauta()"><i class="fa-solid fa-eraser"></i> Limpar</button>
+                    <button class="btn btn-success" onclick="salvarPautaFirebase()"><i class="fa-solid fa-cloud-arrow-up"></i> Salvar na Nuvem</button>
+                    <button class="btn btn-primary" onclick="abrirPreview()"><i class="fa-solid fa-file-pdf"></i> Visualizar/PDF</button>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 6px solid var(--text-muted);">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fa-solid fa-school"></i> Informações da Escola</h2>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Nome</label><input type="text" id="in_escola" value="ESCOLA ESTADUAL ALMEIDA SARDINHA" class="input-readonly" readonly></div>
+                    <div class="form-group"><label>Endereço</label><input type="text" id="in_endereco" value="Rua B, S/Nº, Centro - Itacajá - TO" class="input-readonly" readonly></div>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 6px solid var(--primary-light);">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fa-solid fa-calendar-check"></i> Identificação e Atividades</h2>
+                </div>
+                <input type="hidden" id="pauta_id">
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Componente / Área</label>
+                        <input type="text" id="in_area" placeholder="Ex: CIÊNCIAS HUMANAS" oninput="marcarAlterado()" style="text-transform: uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label style="justify-content: space-between;">Bimestre 
+                            <button class="btn btn-outline btn-sm" style="padding: 2px 6px; font-size: 0.7rem;" onclick="sugerirBimestre()" title="Auto detectar bimestre"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto</button>
+                        </label>
+                        <input type="text" id="in_bimestre" placeholder="Ex: 1º BIMESTRE" oninput="marcarAlterado()" style="text-transform: uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label style="justify-content: space-between;">Data
+                            <button class="btn btn-outline btn-sm" style="padding: 2px 6px; font-size: 0.7rem;" onclick="document.getElementById('in_data').value = new Date().toISOString().split('T')[0]; marcarAlterado()"><i class="fa-solid fa-calendar-day"></i> Hoje</button>
+                        </label>
+                        <input type="date" id="in_data" oninput="marcarAlterado()">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="toolbar">
+                        <label>Atividades Desenvolvidas</label>
+                        <div style="display: flex; gap: 8px;">
+                            <select id="sel_atividades" class="select-sm">
+                                <option value="padrao">Monitoramento Padrão SGE</option>
+                                <option value="recomposicao">Recomposição de Aprendizagem</option>
+                                <option value="busca">Busca Ativa Escolar</option>
+                                <option value="conselho">Pré-Conselho de Classe</option>
+                            </select>
+                            <button class="btn-text-gen" onclick="gerarTexto('atividades')"><i class="fa-solid fa-bolt"></i> Preencher</button>
+                        </div>
+                    </div>
+                    <textarea id="in_atividades" rows="5" placeholder="Escreva as atividades ou use o autopreenchimento..." oninput="marcarAlterado()"></textarea>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 6px solid var(--success);">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fa-solid fa-crosshairs"></i> Habilidades (CAED/SAETO)</h2>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-outline btn-sm" onclick="limparTabela('hab')">Esvaziar</button>
+                        <button class="btn btn-primary btn-sm" onclick="addHabilidade()"><i class="fa-solid fa-plus"></i> Adicionar Linha</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="tab_hab_form">
+                        <thead><tr><th>Turma</th><th>Habilidade</th><th>Componente Curricular</th><th style="width: 100px; text-align:center;">Ações</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 6px solid var(--info);">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Acompanhamento SGE</h2>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-outline btn-sm" onclick="limparTabela('sge')">Esvaziar</button>
+                        <button class="btn btn-primary btn-sm" onclick="addSGE()"><i class="fa-solid fa-plus"></i> Adicionar Linha</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="tab_sge_form">
+                        <thead><tr><th>Docente</th><th>Turma/Comp.</th><th>P. Curso</th><th>P. Aula</th><th>Conteúdo</th><th>Freq.</th><th>Notas</th><th>Prazo</th><th style="width: 100px; text-align:center;">Ações</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 6px solid var(--danger);">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fa-solid fa-envelope-open-text"></i> Notificações aos Docentes</h2>
+                    <button class="btn btn-success btn-sm" onclick="addNotificacao()"><i class="fa-solid fa-bell"></i> Criar Notificação</button>
+                </div>
+                <div id="container-notificacoes"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fa-solid fa-quote-left"></i> Observações Finais</h2>
+                </div>
+                <div class="form-group">
+                    <div class="toolbar">
+                        <label>Rodapé / Observações</label>
+                        <div style="display: flex; gap: 8px;">
+                            <select id="sel_rodape" class="select-sm">
+                                <option value="colecoes">Material de Apoio/Coleções</option>
+                                <option value="reuniao">Aviso Reunião de Pais</option>
+                                <option value="tecnologia">Uso de Tecnologias</option>
+                                <option value="feriado">Feriado/Recesso Escolar</option>
+                            </select>
+                            <button class="btn-text-gen" onclick="gerarTexto('rodape')"><i class="fa-solid fa-bolt"></i> Preencher</button>
+                        </div>
+                    </div>
+                    <textarea id="in_rodape" rows="3" oninput="marcarAlterado()"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-historico">
+            <div class="header-actions">
+                <h1><i class="fa-solid fa-cloud"></i> Pautas Salvas na Nuvem</h1>
+                <button class="btn btn-outline" onclick="carregarHistoricoFirebase()"><i class="fa-solid fa-rotate"></i> Atualizar Dados</button>
+            </div>
+            <div class="card">
+                <div class="table-container">
+                    <table id="tabela_historico">
+                        <thead><tr><th>Data</th><th>Área</th><th>Bimestre</th><th style="text-align: right;">Ações</th></tr></thead>
+                        <tbody id="tbody-historico"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalAuth">
+        <div class="modal-body" style="align-items: center;">
+            <div class="auth-container">
+                <button class="btn btn-outline btn-sm" style="position: absolute; top: 15px; right: 15px; border:none;" onclick="fecharModalAuth()"><i class="fa-solid fa-xmark fa-xl"></i></button>
+                <h2 style="color:var(--primary); text-align:center; margin-bottom:20px;">Acesso Nuvem SGE</h2>
+                <input type="email" id="auth_email" placeholder="Email" style="margin-bottom:15px;">
+                <input type="password" id="auth_senha" placeholder="Senha" style="margin-bottom:25px;">
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn btn-primary" style="flex:1;" onclick="logarFirebase()">Entrar</button>
+                    <button class="btn btn-outline" style="flex:1;" onclick="criarContaFirebase()">Criar Conta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalPreview">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-file-pdf"></i> Visualização e Exportação de PDF</h3>
+            <div style="display: flex; gap: 15px;">
+                <button class="btn btn-outline" onclick="fecharPreview()">Voltar a Edição</button>
+                <button class="btn btn-primary" onclick="gerarPDF()"><i class="fa-solid fa-download"></i> Baixar PDF Oficial</button>
+            </div>
+        </div>
+        
+        <div class="modal-body">
+            <div class="preview-wrapper">
+                <div id="documento-preview">
+                    <div class="doc-header">
+                        <img src="https://via.placeholder.com/80x80?text=SEDUC" alt="Seduc TO">
+                        <div style="text-align: center; font-weight: bold; font-size: 13pt;">SECRETARIA DA EDUCAÇÃO<br>TOCANTINS GOVERNO DO ESTADO</div>
+                        <img src="https://via.placeholder.com/80x80?text=ESCOLA" alt="Brasão">
+                    </div>
+                    <div class="doc-info">
+                        <p><strong>Unidade Escolar:</strong> <span id="out_escola"></span></p>
+                        <p><strong>Endereço:</strong> <span id="out_endereco"></span></p>
+                    </div>
+                    
+                    <div class="doc-title" id="out_titulo"></div>
+                    
+                    <div class="doc-subtitle">Atividades Desenvolvidas</div>
+                    <ul style="padding-left: 25px; margin-top: 0; margin-bottom: 25px;" id="out_atividades"></ul>
+                    
+                    <div id="bloco_habilidades">
+                        <div class="doc-subtitle">Habilidades CAED / SAETO</div>
+                        <table class="doc-table">
+                            <thead><tr><th style="width: 20%;">TURMA</th><th style="width: 30%;">HABILIDADE</th><th style="width: 50%;">COMPONENTE CURRICULAR</th></tr></thead>
+                            <tbody id="out_tab_hab"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="bloco_sge">
+                        <div class="doc-subtitle">Acompanhamento do SGE - <span id="out_sge_bimestre"></span></div>
+                        <table class="doc-table">
+                            <thead><tr><th>DOCENTE</th><th>TURMA/COMP.</th><th>P. CURSO</th><th>P. AULA</th><th>C. APLIC.</th><th>FREQ.</th><th>NOTAS</th><th>PRAZO</th></tr></thead>
+                            <tbody id="out_tab_sge"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="out_notificacoes_container"></div>
+                    
+                    <p style="margin-top: 30px; border-bottom: 1px dotted #ccc; padding-bottom: 5px;"><strong>OUTROS (Espaço para apontamentos):</strong></p>
+                    <p style="border-bottom: 1px dotted #ccc; padding-bottom: 15px; margin-top: 15px;">&nbsp;</p>
+                    
+                    <div class="signature-block">
+                        <div style="flex:1;"><span style="border-top: 1px solid #000; display:inline-block; width: 220px; padding-top:5px; font-weight:bold;">Coordenador(a) Pedagógico(a)</span></div>
+                        <div style="flex:1;"><span style="border-top: 1px solid #000; display:inline-block; width: 220px; padding-top:5px; font-weight:bold;">Coordenador(a) de Área</span></div>
+                    </div>
+                    
+                    <div style="margin-top: 30px; font-size: 9pt; color: #333; font-style: italic; border-top: 1px solid #ddd; padding-top: 10px;" id="out_rodape"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+  <script type="module" src="./JS/pauta_planejamento.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Geração de Atas Profissionais - EE Almeida Sardinha</title>
+   <link rel="icon" type="image/png" href="../favicon_io/android-chrome-512x512.png">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <link rel="stylesheet" href="./CSS/ata_almeida_sardinha.css">
+</head>
+<body>
+
+<div id="saveStatus" style="position: fixed; top: 20px; right: 20px; background: rgba(15, 23, 42, 0.9); color: white; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; display: none; z-index: 2000; backdrop-filter: blur(4px); box-shadow: 0 4px 12px rgba(0,0,0,0.15);">✅ Dados salvos...</div>
+
+<div class="main-container">
+    <header class="header-inst" role="banner">
+        <img src="../Assets/Imagens/secretaria.jpg" class="logo-to" alt="Brasão TO" onerror="this.style.display='none'">
+        <div class="header-texts">
+            <h1>Escola Estadual Almeida Sardinha</h1>
+            <p>Secretaria da Educação - Governo do Estado do Tocantins</p>
+            <p class="sub-info">INEP: 17028809 | Itacajá - TO | Sistema de Atas v2.5</p>
+        </div>
+    </header>
+
+    <div id="setupPanel">
+        <section class="section-card">
+            <h2 class="section-title">📅 1. Dados Básicos</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="dataAta">Data da Reunião:</label>
+                    <input type="date" id="dataAta">
+                </div>
+                <div class="form-group">
+                    <label for="horaAta">Horário de Início:</label>
+                    <input type="time" id="horaAta">
+                </div>
+                <div class="form-group full-width modelos-box">
+                    <label for="selectModelo">✨ Modelos Prontos (Auto-preenchimento):</label>
+                    <select id="selectModelo" onchange="aplicarModelo()">
+                        <option value="">-- Selecione para preencher pauta e texto automaticamente --</option>
+                        <option value="conselho">Conselho de Classe (Recuperação e Desempenho)</option>
+                        <option value="preconselho">Pré-Conselho (Levantamento de Notas/Faltas)</option>
+                        <option value="admin">Reunião Administrativa (Infraestrutura/Merenda)</option>
+                        <option value="pedagogico">Planejamento Pedagógico (BNCC/DCT)</option>
+                        <option value="formacao">Formação Continuada (Metodologias/Inclusão)</option>
+                        <option value="pais">Reunião de Pais e Mestres (Frequência/Disciplina)</option>
+                        <option value="indisciplina">Gestão de Convivência (Medidas Disciplinares)</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="pauta">Pauta / Assunto Principal:</label>
+                    <input type="text" id="pauta" placeholder="Ex: CONSELHO DE CLASSE - 1º TRIMESTRE">
+                </div>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2 class="section-title">👥 2. Participantes Presentes</h2>
+            <div class="search-bar-container">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input type="text" id="searchServidor" class="search-input" placeholder="Buscar servidor por nome..." onkeyup="filtrarServidores()">
+            </div>
+            <div class="form-group">
+                <div class="servidores-container" id="listaServidores" role="group">
+                    <p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 20px;">⏳ Carregando banco de servidores...</p>
+                </div>
+                <span class="help-text" id="contadorPresentes">0 participantes selecionados.</span>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2 class="section-title">📝 3. Conteúdo e Deliberações</h2>
+            <div class="recorder-box">
+                <div class="recorder-header">
+                    <div class="recorder-status">
+                        <div id="statusDot" class="dot" aria-hidden="true"></div>
+                        <span id="statusText">Microfone Desligado</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <textarea id="outputTexto" placeholder="Digite aqui ou use o ditado. O corretor automático evitará repetições de palavras..."></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button id="startBtn" class="btn btn-start" onclick="toggleRecording(true)">🎤 Iniciar Ditado</button>
+                    <button id="stopBtn" class="btn btn-stop" onclick="toggleRecording(false)" disabled>⏹ Pausar Ditado</button>
+                    <button class="btn" style="background: rgba(255,255,255,0.1); color:white; margin-left: auto;" onclick="limparTexto()">🗑️ Limpar Texto</button>
+                </div>
+            </div>
+        </section>
+
+        <button class="btn btn-print" onclick="gerarAtaParaPrevisualizacao()">
+            📄 FINALIZAR E VISUALIZAR ATA
+        </button>
+    </div>
+
+    <div id="ataPreview" aria-live="polite"></div>
+</div>
+
+<script type="module" src="./JS/ata.js"></script>
+
+</body>
+</html>
