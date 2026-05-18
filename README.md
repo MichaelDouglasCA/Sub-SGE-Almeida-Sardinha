@@ -1,29 +1,3 @@
-```
-
-### Rodando a Aplicação
-
-1. Clone este repositório:
-   ```bash
-   git clone [https://github.com/MichaelDouglasCA/Sub-SGE-Almeida-Sardinha.git](https://github.com/MichaelDouglasCA/Sub-SGE-Almeida-Sardinha.git)
-
-```
-
-2. Abra a pasta do projeto em seu editor de código (ex: VS Code).
-3. Inicie o servidor local (ex: clique em "Go Live" com a extensão Live Server).
-4. Acesse o portal e crie sua primeira conta de teste.
-
----
-
-## 👨‍💻 Desenvolvedor
-
-**Michael Douglas**
-
-* Sistema EdTech Pro © 2026
-* GitHub: [@MichaelDouglasCA](https://github.com/MichaelDouglasCA)
-
----
-
-> Desenvolvido para a **Escola Estadual Almeida Sardinha** - ItacajáAqui está uma sugestão completa e estruturada de `README.md` baseada no código e nas funcionalidades do seu sistema. Você pode salvar este conteúdo em um arquivo chamado `README.md` na raiz do seu projeto.
 
 ---
 
